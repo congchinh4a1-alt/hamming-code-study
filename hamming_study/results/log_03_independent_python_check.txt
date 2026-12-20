@@ -1,0 +1,43 @@
+=== 1. KIEM TRA DAI SO & PHAN BO TRONG SO (MUC 2 & BAI 3) ===
+  G * H^T = 0 (mod 2)            : DAT
+  Phan bo trong so Hamming (7,4) : {0: 1, 3: 7, 4: 7, 7: 1}, d_min = 3
+  Phan bo trong so mo rong (8,4) : {0: 1, 4: 14, 8: 1}, d_min = 4
+
+=== 2. KIEM TRA CACH DEM 9/9/3 & CONG THUC BER ~ 9*p^2 (MUC 3.5) ===
+  Tong so mau 2 loi C(7,2)       : 21
+  Phan bo so bit du lieu sai     : {1: 9, 2: 9, 3: 3}
+  Trung binh bit du lieu sai     : 12/7 (= 1.714286)
+  He so bac 2 cua BER            : 21 * (12/7) / 4 = 9 => BER ~ 9*p^2
+
+=== 3. BANG BER LY THUYET (128 MAU LOI), P_KHOI & MA LAP 3 (MUC 5.4) ===
+        p |  Hamming(LT) |        9*p^2 |       P_khoi |     Ma lap 3
+  -------------------------------------------------------------------
+    0.001 | 8.974030e-06 | 9.000000e-06 | 2.093010e-05 | 2.998000e-06
+     0.01 | 8.742988e-04 | 9.000000e-04 | 2.031042e-03 | 2.980000e-04
+     0.02 | 3.396762e-03 | 3.600000e-03 | 7.856533e-03 | 1.184000e-03
+     0.05 | 1.943375e-02 | 2.250000e-02 | 4.438054e-02 | 7.250000e-03
+      0.1 | 6.688000e-02 | 9.000000e-02 | 1.496944e-01 | 2.800000e-02
+      0.2 | 1.961600e-01 | 3.600000e-01 | 4.232832e-01 | 1.040000e-01
+
+  [Doi chieu cheo voi tep CSV mo phong: D:/hamming_study/results/ber_simulation_results.csv]
+    p=0.001 | C++ sim=7.500000e-06 | Py LT=8.974030e-06 | sai khac LT=1.34e-09 | z_Poisson=-0.98
+    p=0.01  | C++ sim=8.857500e-04 | Py LT=8.742988e-04 | sai khac LT=3.72e-16 | z_Poisson=+0.77
+    p=0.02  | C++ sim=3.382750e-03 | Py LT=3.396762e-03 | sai khac LT=1.18e-07 | z_Poisson=-0.48
+    p=0.05  | C++ sim=1.951200e-02 | Py LT=1.943375e-02 | sai khac LT=1.07e-15 | z_Poisson=+1.12
+    p=0.1   | C++ sim=6.689375e-02 | Py LT=6.688000e-02 | sai khac LT=0.00e+00 | z_Poisson=+0.11
+    p=0.2   | C++ sim=1.963753e-01 | Py LT=1.961600e-01 | sai khac LT=1.41e-15 | z_Poisson=+0.97
+
+=== 4. KENH NHIEU CUM MARKOV 2 TRANG THAI (MUC 4.4 / BAI 4) ===
+  Phan phoi dung pi                 : (0.75, 0.25), p_bar = 0.0500
+  BER kenh doc lap (p = 0.05)       : 0.019434 (Bao cao: 0.0194)
+  BER kenh cum (dau = pi)           : 0.032536 (Bao cao: 0.0325)
+  BER kenh cum (dau = trang thai Tot): 0.015251 (Bao cao: 0.0153)
+  Ti so BER(cum) / BER(doc lap)     : 1.6742x (Bao cao: ~1.67x)
+
+=== 5. HOI QUY LOG-LOG BINH PHUONG TOI THIEU (MUC 4.7 / BAI 7) ===
+  [So lieu lam tron Bai 7]  y = -5.088333 + 1.975000*k, ||rho||^2 = 0.006017
+  [Ly thuyet 128 mau loi]   y = -5.029506 + 1.936154*k, ||rho||^2 = 0.001839 (Bao cao: b = 1.936)
+  [Mo phong chua lam tron]  y_raw = [-5.12494, -3.05269, -1.17461]
+                            y = -5.092576 + 1.975162*k, ||rho||^2 = 0.006284
+
+[OK] Tat ca kiem tra doc lap bang Python deu dat

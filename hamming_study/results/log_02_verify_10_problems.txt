@@ -1,0 +1,34 @@
+=== Bai 1: Hamming(7,4) ===
+  c = 1011010, hoi chung khi sai vi tri 3 = (0,1,1) -> sua dung
+=== Bai 2: tim G tu H chuan (cot j = nhi phan cua j) ===
+  co so: 1110000
+  co so: 1001100
+  co so: 0101010
+  co so: 1101001
+  c = 0110011, sai vi tri 5 -> hoi chung = 5 (chinh la vi tri loi)
+=== Bai 3: Hamming mo rong (8,4), SECDED ===
+  1 loi (vi tri 5)   : 1 loi, sua vi tri 5
+  2 loi (vi tri 2,5) : 2 loi: PHAT HIEN, khong sua
+  phan bo trong so (8,4): w0=1 w4=14 w8=1
+=== Bai 4: kenh nhieu cum (Markov 2 trang thai) ===
+  p trung binh = 0.05000, BER (cum) = 0.03254, BER (doc lap) = 0.01943
+=== Bai 5: RAID 4/5 ===
+  P = 0101, khoi phuc D2 = D1^D3^P = 0110
+=== Bai 6: thiet ke ECC ===
+  r=3: (7,4)
+  r=4: (15,11)
+  r=5: (31,26)
+  r=6: (63,57)
+  r=7: (127,120)
+  k=4: r=3, SECDED n=8
+  k=32: r=6, SECDED n=39
+  k=64: r=7, SECDED n=72
+=== Bai 7: hoi quy log-log tren du lieu mo phong (ber.csv) ===
+  y = -5.08833 + 1.97500 k, tong binh phuong phan du = 0.00602
+=== Bai 8: giai ma mem ===
+  cung (hard) -> 0101010 (sai); mem (soft) -> 1011010 (dung), d^2 = 2.75000 so voi 5.95000
+=== Bai 9: xen ke (interleaving) ===
+  burst 4 bit, 25 vi tri bat dau: loi khi khong xen ke = 25/25, co xen ke = 0/25
+=== Bai 10: Hadamard H8 (Mariner 9) ===
+  H8 r = (-2, 0, 6, 4, 0, 10, 4, 2) -> bieu tuong 5 (Parseval: ||H8 r||^2 = 176 = 8 * ||r||^2 = 8 * 22)
+[OK] Tat ca assert deu dat

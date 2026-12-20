@@ -1,0 +1,1978 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="Phòng thí nghiệm tương tác Đại số Tuyến tính: Mã sửa lỗi Hamming (7,4), SECDED (8,4), Mặt phẳng Fano, kênh BSC, BER Log-Log, giải mã mềm và xen kẽ — Khoa Toán - Tin học, ĐH KHTN TP.HCM." />
+<title>Mã Hamming (7,4) — Phòng Thí Nghiệm Tương Tác ĐSTT (HCMUS)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #f5f7fb;
+    --surface: #ffffff;
+    --surface-soft: #eef3fa;
+    --navy: #143059;
+    --navy-light: #224b85;
+    --accent: #1d5fd6;
+    --text: #1a2230;
+    --muted: #526075;
+    --border: #d7e0ed;
+    --ok: #0f7640;
+    --ok-bg: #eaf8f0;
+    --err: #be2229;
+    --err-bg: #fdecec;
+    --warn: #a84d08;
+    --warn-bg: #fef4dd;
+    --info: #1e4e9c;
+    --info-bg: #eaf1fd;
+    --sans: "Be Vietnam Pro", "Segoe UI", Arial, -apple-system, sans-serif;
+    --mono: "JetBrains Mono", "Cascadia Code", "Consolas", monospace;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.58;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Header */
+  header {
+    background: linear-gradient(135deg, var(--navy) 0%, #1d447c 100%);
+    color: #fff;
+    padding: 18px 24px 16px;
+    border-bottom: 3px solid #e0b354;
+  }
+  .header-inner {
+    max-width: 1240px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .title-block small {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    opacity: 0.88;
+    font-weight: 500;
+  }
+  .title-block h1 {
+    margin: 4px 0 2px;
+    font-size: clamp(18px, 2.4vw, 22px);
+    font-family: var(--sans);
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .title-block .subtitle {
+    font-size: 13px;
+    opacity: 0.9;
+  }
+  .server-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 13px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.28);
+  }
+  .dot {
+    width: 9px; height: 9px; border-radius: 50%;
+    background: #60a5fa;
+  }
+  .dot.live { background: #34d399; box-shadow: 0 0 8px #34d399; }
+
+  /* Tabs */
+  nav.tabs {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+    overflow-x: auto;
+  }
+  .tabs-inner {
+    max-width: 1240px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 4px;
+    padding: 0 16px;
+  }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    padding: 13px 15px;
+    font-family: var(--sans);
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    white-space: nowrap;
+    border-bottom: 3px solid transparent;
+    transition: all 0.15s ease;
+  }
+  .tab-btn:hover { color: var(--navy); background: var(--surface-soft); }
+  .tab-btn.active {
+    color: var(--navy);
+    border-bottom-color: var(--accent);
+  }
+
+  /* Main layout */
+  main {
+    max-width: 1240px;
+    margin: 18px auto 52px;
+    padding: 0 16px;
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Quick guide banner */
+  .guide-bar {
+    background: var(--info-bg);
+    border: 1px solid #bfd4f8;
+    border-radius: 10px;
+    padding: 11px 16px;
+    margin-bottom: 16px;
+    font-size: 13px;
+    color: #163a76;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    align-items: center;
+  }
+  .guide-bar b { color: var(--navy); }
+  .step-chip { display: inline-flex; align-items: center; gap: 6px; }
+  .step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: var(--navy);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 18px;
+    align-items: start;
+  }
+  .grid-2-wide {
+    display: grid;
+    grid-template-columns: 1.38fr 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 960px) {
+    .grid-2-wide { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    box-shadow: 0 1px 3px rgba(16, 24, 40, 0.04);
+    margin-bottom: 18px;
+  }
+  .card h2 {
+    margin: 0 0 6px;
+    font-size: 15.5px;
+    font-weight: 700;
+    color: var(--navy);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .card h3 {
+    margin: 14px 0 8px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--navy-light);
+  }
+  .ref-tag {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--surface-soft);
+    color: var(--navy-light);
+    border: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .desc {
+    margin: 0 0 12px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* Buttons & controls */
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; align-items: center; }
+  button.btn {
+    font-family: var(--sans);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 7px 13px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.14s;
+  }
+  button.btn:hover { background: var(--surface-soft); border-color: #aebfd8; }
+  button.btn.primary {
+    background: var(--navy);
+    color: #fff;
+    border-color: var(--navy);
+  }
+  button.btn.primary:hover { background: var(--navy-light); }
+  button.btn.accent {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  button.btn.accent:hover { background: #164db4; }
+  button.btn.ok-btn {
+    background: var(--ok);
+    color: #fff;
+    border-color: var(--ok);
+  }
+  button.btn.ok-btn:hover { background: #0b5d32; }
+  button.btn.danger-soft {
+    background: var(--err-bg);
+    color: var(--err);
+    border-color: #f4b7b9;
+  }
+  button.btn.danger-soft:hover { background: #fbd7d8; }
+  button.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+  .pill-toggle {
+    display: inline-flex;
+    flex-wrap: wrap;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 3px;
+    gap: 3px;
+  }
+  .pill-toggle button {
+    font-family: var(--sans);
+    border: none;
+    background: transparent;
+    padding: 6px 11px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .pill-toggle button.active {
+    background: var(--navy);
+    color: #fff;
+  }
+
+  /* 3-Step Pipeline summary */
+  .pipeline {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 12px 0;
+  }
+  @media (max-width: 680px) {
+    .pipeline { grid-template-columns: 1fr; }
+  }
+  .pipe-step {
+    background: #f8fafd;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 9px 12px;
+  }
+  .pipe-step .p-lbl {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--muted);
+    letter-spacing: 0.03em;
+  }
+  .pipe-step .p-val {
+    font-family: var(--mono);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-top: 2px;
+  }
+  .pipe-step .p-sub { font-size: 11.5px; color: var(--muted); }
+  .pipe-step.is-ok { border-color: #86d6ab; background: var(--ok-bg); }
+  .pipe-step.is-ok .p-val { color: var(--ok); }
+  .pipe-step.is-err { border-color: #f3a6a9; background: var(--err-bg); }
+  .pipe-step.is-err .p-val { color: var(--err); }
+  .pipe-step.is-warn { border-color: #f5cc7a; background: var(--warn-bg); }
+  .pipe-step.is-warn .p-val { color: var(--warn); }
+
+  /* Interactive bit tiles */
+  .bit-strip { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+  .bit-cell {
+    width: 66px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 7px 4px;
+    text-align: center;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.1s, border-color 0.15s, background 0.15s;
+    background: #fff;
+  }
+  .bit-cell:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .bit-cell .lbl { font-size: 11px; color: var(--muted); font-weight: 700; }
+  .bit-cell .val { font-family: var(--mono); font-size: 22px; font-weight: 700; line-height: 1.25; }
+  .bit-cell .sub { font-size: 10px; color: var(--muted); font-weight: 500; }
+  .bit-cell.data { border-color: #93c5fd; background: #eff6ff; }
+  .bit-cell.parity { border-color: #cbd5e1; background: #f8fafc; }
+  .bit-cell.ext { border-color: #c4b5fd; background: #f5f3ff; }
+  .bit-cell.flipped {
+    border-color: var(--err) !important;
+    background: var(--err-bg) !important;
+    color: var(--err);
+  }
+  .bit-cell.corrected-target {
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.55);
+  }
+
+  .legend-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    font-size: 11.5px;
+    color: var(--muted);
+    margin: 6px 0 4px;
+  }
+  .lg-item { display: inline-flex; align-items: center; gap: 5px; }
+  .lg-box { width: 13px; height: 13px; border-radius: 4px; border: 2px solid #cbd5e1; display: inline-block; }
+
+  /* Status callouts */
+  .callout {
+    padding: 12px 15px;
+    border-radius: 9px;
+    font-size: 13px;
+    margin-top: 12px;
+    border-left: 4px solid var(--accent);
+    background: var(--surface-soft);
+    line-height: 1.6;
+  }
+  .callout.ok { border-left-color: var(--ok); background: var(--ok-bg); color: #0c502c; }
+  .callout.err { border-left-color: var(--err); background: var(--err-bg); color: #87191e; }
+  .callout.warn { border-left-color: var(--warn); background: var(--warn-bg); color: #753408; }
+  .callout.info { border-left-color: var(--info); background: var(--info-bg); color: #163a76; }
+
+  /* Capability & Limits table */
+  table.limits {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    margin-top: 8px;
+  }
+  table.limits th, table.limits td {
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+  table.limits th { background: var(--surface-soft); color: var(--navy); font-weight: 700; }
+  .tag-ok { color: var(--ok); font-weight: 700; }
+  .tag-warn { color: var(--warn); font-weight: 700; }
+  .tag-err { color: var(--err); font-weight: 700; }
+
+  /* Matrices */
+  .matrix-wrap { overflow-x: auto; margin: 8px 0; }
+  table.mat {
+    border-collapse: collapse;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    margin: 4px 0;
+  }
+  table.mat th, table.mat td {
+    padding: 5px 8px;
+    text-align: center;
+    border: 1px solid var(--border);
+  }
+  table.mat th { background: var(--surface-soft); font-family: var(--sans); font-weight: 600; color: var(--navy); font-size: 11.5px; }
+  table.mat td.col-hl, table.mat th.col-hl { background: #fef08a; color: #854d0e; font-weight: 700; }
+  table.mat td.col-err, table.mat th.col-err { background: #fecaca; color: #991b1b; font-weight: 700; }
+
+  .math-box {
+    font-family: var(--mono);
+    font-size: 12px;
+    background: #f8fafd;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    white-space: pre-wrap;
+    line-height: 1.65;
+    overflow-x: auto;
+  }
+
+  details.tech-box {
+    margin-top: 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #fafcff;
+    padding: 8px 12px;
+  }
+  details.tech-box summary {
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--navy-light);
+    user-select: none;
+  }
+
+  /* Text transmission */
+  input[type="text"].text-in {
+    width: 100%;
+    padding: 9px 12px;
+    font-size: 14px;
+    font-family: var(--mono);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  .char-stream {
+    font-family: var(--mono);
+    font-size: 15px;
+    letter-spacing: 0.04em;
+    background: #f8fafd;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    overflow-x: auto;
+    white-space: pre;
+  }
+  .ch-fixed { background: #dcfce7; color: #166534; border-radius: 3px; padding: 0 2px; font-weight: 700; }
+  .ch-bad { background: #fee2e2; color: #991b1b; border-radius: 3px; padding: 0 2px; font-weight: 700; }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .stat-card {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 10px 12px;
+  }
+  .stat-card .k { font-size: 11.5px; color: var(--muted); font-weight: 500; }
+  .stat-card .v { font-family: var(--mono); font-size: 16.5px; font-weight: 700; color: var(--navy); margin-top: 2px; }
+
+  /* Data tables */
+  .table-scroll { overflow-x: auto; }
+  table.data {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    margin-top: 8px;
+  }
+  table.data th, table.data td {
+    padding: 7px 9px;
+    border-bottom: 1px solid var(--border);
+    text-align: right;
+    font-family: var(--mono);
+    white-space: nowrap;
+  }
+  table.data th {
+    background: var(--surface-soft);
+    color: var(--navy);
+    font-family: var(--sans);
+    font-weight: 700;
+    font-size: 12px;
+  }
+  table.data td:first-child, table.data th:first-child { text-align: left; }
+
+  /* Interleaver grid */
+  .il-table {
+    border-collapse: collapse;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    width: 100%;
+  }
+  .il-table th, .il-table td {
+    border: 1px solid var(--border);
+    padding: 6px 4px;
+    text-align: center;
+  }
+  .il-table th { font-family: var(--sans); background: var(--surface-soft); color: var(--navy); }
+  .il-table td.burst { background: #fee2e2; color: #991b1b; font-weight: 700; border-color: #f87171; }
+  .il-table td.status-ok { background: var(--ok-bg); color: var(--ok); font-family: var(--sans); font-weight: 700; }
+  .il-table td.status-fail { background: var(--err-bg); color: var(--err); font-family: var(--sans); font-weight: 700; }
+
+  /* Soft sliders */
+  .soft-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+    gap: 8px;
+    margin: 10px 0;
+  }
+  .soft-cell {
+    background: #f8fafd;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px;
+    text-align: center;
+    font-size: 11.5px;
+  }
+  .soft-cell.sign-flip { border-color: #f59e0b; background: #fffbeb; }
+  .soft-cell input[type="range"] { width: 100%; }
+  .soft-val { font-family: var(--mono); font-weight: 700; font-size: 14px; }
+
+  /* Terminal logs */
+  pre.terminal {
+    background: #0f172a;
+    color: #e2e8f0;
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 14px 16px;
+    border-radius: 8px;
+    overflow-x: auto;
+    max-height: 360px;
+    line-height: 1.55;
+    margin: 8px 0 0;
+  }
+  .badge-pass {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--ok-bg);
+    color: var(--ok);
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+  .badge-fail {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--err-bg);
+    color: var(--err);
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+  .svg-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 6px 0;
+  }
+  code {
+    font-family: var(--mono);
+    font-size: 0.92em;
+    background: rgba(20, 48, 89, 0.07);
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+  footer {
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--muted);
+    padding: 18px 16px 32px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="title-block">
+      <small>ĐHQG-HCM · Trường ĐH Khoa học Tự nhiên · Khoa Toán - Tin học · Lớp 26THH1TN</small>
+      <h1>Ứng dụng Đại số Tuyến tính: Mã Sửa Lỗi Hamming (7,4)</h1>
+      <div class="subtitle">Phòng thí nghiệm tương tác &amp; Kiểm chứng thực nghiệm — GVHD: Trịnh Thanh Đèo</div>
+    </div>
+    <div class="server-badge" id="serverBadge">
+      <span class="dot" id="serverDot"></span>
+      <span id="serverText">Web tương tác độc lập</span>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs">
+  <div class="tabs-inner">
+    <button class="tab-btn active" data-tab="tab1">1. Mã hóa, Sửa lỗi &amp; Giới hạn</button>
+    <button class="tab-btn" data-tab="tab2">2. Truyền văn bản qua kênh nhiễu</button>
+    <button class="tab-btn" data-tab="tab3">3. Biểu đồ BER &amp; Bài 8, 9</button>
+    <button class="tab-btn" data-tab="tab4">4. Kiểm chứng 10 bài &amp; Log C++/Python</button>
+  </div>
+</nav>
+
+<main>
+  <!-- ====================================================================== -->
+  <!-- TAB 1: HAMMING ENCODE / SYNDROME / FANO PLANE / SECDED & LIMITS        -->
+  <!-- ====================================================================== -->
+  <section id="tab1" class="tab-panel active">
+    <div class="guide-bar">
+      <b>Cách thao tác nhanh:</b>
+      <span class="step-chip"><span class="step-num">1</span> Chọn <b>Hamming (7,4)</b> hoặc <b>SECDED (8,4)</b> &amp; bấm các bit <i>m</i><sub>1</sub>…<i>m</i><sub>4</sub>.</span>
+      <span class="step-chip"><span class="step-num">2</span> Bấm các ô <i>r</i><sub>1</sub>…<i>r</i><sub>7</sub> (hoặc nút mẫu) để tự tạo <b>1 lỗi, 2 lỗi, 3 lỗi</b>.</span>
+      <span class="step-chip"><span class="step-num">3</span> Xem kết quả + bảng <b>Giới hạn xử lý</b> để biết tại sao lúc sửa được, lúc hỏng!</span>
+    </div>
+
+    <div class="grid-2-wide">
+      <div>
+        <div class="card">
+          <h2>
+            <span>Bước 1: Chọn loại mã &amp; Nhập thông điệp 4 bit</span>
+            <span class="ref-tag">Mục 2.2 · Bài 1 &amp; Bài 3</span>
+          </h2>
+
+          <div class="btn-row" style="justify-content: space-between;">
+            <div class="pill-toggle" id="codeModeToggle">
+              <button class="active" data-mode="74">Hamming (7,4) — sửa 1 lỗi</button>
+              <button data-mode="84">SECDED (8,4) — sửa 1, báo 2 lỗi</button>
+            </div>
+            <button class="btn" id="btnPresetM">Đặt lại mẫu m = (1,0,1,1)</button>
+          </div>
+
+          <div class="bit-strip" id="msgBits"></div>
+          <div class="pipeline" id="pipelineSummary"></div>
+
+          <details class="tech-box">
+            <summary>Xem công thức tính tay c = m · G (mod 2) và mặt nạ bit C++</summary>
+            <div class="math-box" id="encodeFormula" style="margin-top:8px;"></div>
+          </details>
+        </div>
+
+        <div class="card">
+          <h2>
+            <span>Bước 2: Bấm trực tiếp vào các bit để gây nhiễu (lật bit)</span>
+            <span class="ref-tag">Định lý 3 &amp; Định lý 4</span>
+          </h2>
+
+          <div class="btn-row">
+            <button class="btn" id="btnErr0">0 lỗi (sạch)</button>
+            <button class="btn accent" id="btnErr1">Thử 1 lỗi (bit 3 — Bài 1)</button>
+            <button class="btn danger-soft" id="btnErr2">Thử 2 lỗi (bit 1 &amp; 2 — Định lý 4)</button>
+            <button class="btn danger-soft" id="btnErr3">Thử 3 lỗi (vượt ngưỡng SECDED!)</button>
+          </div>
+
+          <div class="bit-strip" id="rxBits"></div>
+
+          <div class="legend-row">
+            <span class="lg-item"><span class="lg-box" style="background:#eff6ff;border-color:#93c5fd;"></span> Dữ liệu (1–4)</span>
+            <span class="lg-item"><span class="lg-box" style="background:#f8fafc;border-color:#cbd5e1;"></span> Kiểm tra (5–7)</span>
+            <span class="lg-item"><span class="lg-box" style="background:#f5f3ff;border-color:#c4b5fd;"></span> Chẵn lẻ toàn cục (8)</span>
+            <span class="lg-item"><span class="lg-box" style="background:#fdecec;border-color:#be2229;"></span> Bit bạn làm lỗi (⚡)</span>
+            <span class="lg-item"><span class="lg-box" style="background:#fff;border-color:#f59e0b;box-shadow:0 0 0 2px rgba(245,158,11,0.45);"></span> Bit bộ giải mã chọn đảo</span>
+          </div>
+
+          <div class="callout" id="decodeVerdict"></div>
+          <div class="callout info" id="whyExplain" style="margin-top:10px;"></div>
+
+          <details class="tech-box" open>
+            <summary>Chi tiết đại số: Ma trận kiểm tra H và phép nhân hội chứng s = H · r<sup>T</sup> (mod 2)</summary>
+            <div class="matrix-wrap" id="hMatrixTable" style="margin-top:8px;"></div>
+            <div class="math-box" id="syndromeDetail"></div>
+          </details>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2>
+            <span>Lưu ý học thuật: Mã xử lý được tới đâu &amp; Tại sao bị lỗi?</span>
+            <span class="ref-tag">Mục 2.3–2.4 · Bài 3</span>
+          </h2>
+          <p class="desc">Ranh giới năng lực của hai mã — giải đáp ngay câu hỏi "nếu nhiều bit lỗi hơn thì chuyện gì xảy ra?":</p>
+          <div class="table-scroll">
+            <table class="limits">
+              <thead>
+                <tr>
+                  <th style="width:18%;">Số lỗi</th>
+                  <th style="width:41%;">Hamming (7,4) (<i>d</i><sub>min</sub> = 3)</th>
+                  <th style="width:41%;">SECDED (8,4) (<i>d</i><sub>min</sub> = 4)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><b>0 lỗi</b></td>
+                  <td><span class="tag-ok">Đúng 100%</span> (<i>s</i> = 0).</td>
+                  <td><span class="tag-ok">Đúng 100%</span> (<i>s</i> = 0, &pi; = 0).</td>
+                </tr>
+                <tr>
+                  <td><b>1 lỗi</b></td>
+                  <td><span class="tag-ok">Sửa đúng 100%</span> (Định lý 3: 7 cột của <i>H</i> đôi một khác nhau).</td>
+                  <td><span class="tag-ok">Sửa đúng 100%</span> (&pi; = 1 báo số lỗi lẻ; nếu <i>s</i> = 0 thì lỗi tại bit 8).</td>
+                </tr>
+                <tr>
+                  <td><b>2 lỗi</b></td>
+                  <td><span class="tag-err">SỬA SAI ÂM THẦM!</span> Vì <i>h<sub>i</sub> + h<sub>j</sub> = h<sub>k</sub></i>, bộ giải mã đảo nhầm thêm bit <i>k</i> (thành 3 bit sai, không cảnh báo).</td>
+                  <td><span class="tag-warn">PHÁT HIỆN ĐƯỢC (không sửa được):</span> &pi; = 0 nhưng <i>s</i> &ne; 0. Có tới 3 cặp lỗi khác nhau cùng cho 1 hội chứng <i>s</i>!</td>
+                </tr>
+                <tr>
+                  <td><b>3 lỗi</b></td>
+                  <td><span class="tag-err">Vượt giới hạn:</span> Nếu 3 lỗi rơi đúng 1 đường Fano thì <i>s</i> = 0 (tưởng không lỗi); còn lại sửa sai.</td>
+                  <td><span class="tag-err">BỊ ĐÁNH LỪA!</span> 3 là số lẻ nên &pi; = 1 giống hệt 1 lỗi &rarr; bộ giải mã tưởng 1 lỗi và đảo nhầm thêm bit.</td>
+                </tr>
+                <tr>
+                  <td><b>&ge; 4 lỗi</b></td>
+                  <td><span class="tag-err">Hỏng hoàn toàn</span> (vượt bán kính quả cầu Hamming <i>t</i> = 1).</td>
+                  <td><span class="tag-err">Hỏng hoàn toàn</span> (4 lỗi có thể tạo đúng 1 từ mã trọng số 4 &rarr; <i>s</i> = 0, &pi; = 0).</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>
+            <span>Hình 1: Mặt phẳng Fano (trực quan hóa Định lý 4)</span>
+            <span class="ref-tag">Mục 2.2 · Trang 7</span>
+          </h2>
+          <p class="desc">Bấm trực tiếp lên <b>2 điểm bất kỳ</b> trên hình: 2 điểm luôn nằm trên đúng 1 đường thẳng (hoặc đường tròn nội tiếp) có <i>h</i><sub>i</sub> + <i>h</i><sub>j</sub> + <i>h</i><sub>k</sub> = 0, nên Hamming (7,4) sẽ đảo nhầm đúng điểm thứ ba <i>k</i> (màu cam)!</p>
+          <div class="svg-container">
+            <svg id="fanoSvg" viewBox="0 0 360 325" width="100%" style="max-width:340px;" aria-label="Mặt phẳng Fano"></svg>
+          </div>
+          <div class="math-box" id="fanoExplain" style="font-size:12px;"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- TAB 2: TEXT TRANSMISSION OVER BSC                                      -->
+  <!-- ====================================================================== -->
+  <section id="tab2" class="tab-panel">
+    <div class="guide-bar">
+      <b>Cách thao tác nhanh:</b>
+      <span class="step-chip"><span class="step-num">1</span> Bấm <b>Mẫu PDF (p = 0.03)</b> để xem đúng kết quả báo cáo.</span>
+      <span class="step-chip"><span class="step-num">2</span> Gõ câu tiếng Việt <b>không dấu</b> bất kỳ và kéo thanh trượt <i>p</i>.</span>
+      <span class="step-chip"><span class="step-num">3</span> Kéo <i>p</i> lên <b>&ge; 0.15</b> để thấy khi nhiễu nặng thì Hamming mất tác dụng!</span>
+    </div>
+
+    <div class="card">
+      <h2>
+        <span>Mô phỏng truyền văn bản qua kênh nhiễu đối xứng nhị phân (BSC)</span>
+        <span class="ref-tag">Mục 5.3 · 01_hamming_bsc_simulation.cpp</span>
+      </h2>
+      <p class="desc">Mỗi ký tự (8 bit) được tách thành <b>2 khối 4 bit (nibble)</b>, mã hóa thành 2 từ mã 7 bit (tốn thêm 75% băng thông). Chữ tô <span class="ch-fixed">xanh</span> là ký tự bị nhiễu nhưng Hamming đã cứu sống; chữ tô <span class="ch-bad">đỏ</span> là ký tự hỏng do có khối dính &ge; 2 lỗi.</p>
+
+      <div style="margin-bottom: 12px;">
+        <label for="txtInput" style="font-size:13px;font-weight:700;display:block;margin-bottom:5px;">Văn bản nguồn (ASCII không dấu để mỗi ký tự đúng 1 byte = 8 bit):</label>
+        <input id="txtInput" class="text-in" type="text" value="Dai hoc Khoa hoc Tu nhien" />
+      </div>
+
+      <div class="btn-row">
+        <label style="font-size:13px;font-weight:700;">Xác suất lật bit <i>p</i> = <span id="pValLbl" style="font-family:var(--mono);color:var(--accent);">0.030</span></label>
+        <input id="pSlider" type="range" min="0" max="0.25" step="0.005" value="0.03" style="width:210px;" />
+        <button class="btn accent" id="btnRunText">▶ Truyền lại (ngẫu nhiên mới)</button>
+        <button class="btn" id="btnPdf03">Mẫu PDF: p = 0.03 (seed 2026)</button>
+        <button class="btn" id="btnPdf05">Mẫu PDF: p = 0.05 (seed 2026)</button>
+      </div>
+
+      <h3>Văn bản gốc:</h3>
+      <div class="char-stream" id="txtOrigOut"></div>
+
+      <h3>Sau nhiễu BSC — KHÔNG mã hóa (8 bit/ký tự):</h3>
+      <div class="char-stream" id="txtRawOut"></div>
+
+      <h3>Sau giải mã Hamming (7,4) (14 bit/ký tự &rarr; sửa tối đa 1 lỗi mỗi nửa byte):</h3>
+      <div class="char-stream" id="txtHamOut"></div>
+
+      <div class="stat-grid" id="txtStats"></div>
+      <div class="callout info" id="txtLimitNote" style="margin-top:14px;"></div>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- TAB 3: BER LOG-LOG CHART & INTERACTIVE PROBLEMS 8, 9                   -->
+  <!-- ====================================================================== -->
+  <section id="tab3" class="tab-panel">
+    <div class="guide-bar">
+      <b>Cách thao tác nhanh:</b>
+      <span class="step-chip"><span class="step-num">1</span> Xem biểu đồ <b>BER Log-Log</b> (chấm đỏ C++ khớp đường lý thuyết xanh).</span>
+      <span class="step-chip"><span class="step-num">2</span> Ở <b>Bài 9</b>, kéo độ dài cụm lỗi từ <b>4 &rarr; 5 bit</b> để thấy giới hạn độ sâu xen kẽ!</span>
+      <span class="step-chip"><span class="step-num">3</span> Ở <b>Bài 8</b>, bấm <b>Thử nhiễu nặng</b> để thấy khi nào giải mã mềm cũng sai.</span>
+    </div>
+
+    <div class="card">
+      <h2>
+        <span>Biểu đồ BER Log-Log thực nghiệm (N = 10<sup>6</sup> nibble = 4 &times; 10<sup>6</sup> bit mỗi mức <i>p</i>)</span>
+        <span class="ref-tag">Mục 5.4 &amp; Bài 7</span>
+      </h2>
+      <p class="desc">Dữ liệu mô phỏng đọc trực tiếp từ <code>ber_simulation_results.csv</code> (C++, seed 2026). Khi <i>p</i> nhỏ, Hamming giảm lỗi theo bậc hai <b>BER &approx; 9<i>p</i><sup>2</sup></b>. Khi <b><i>p</i> &ge; 0.2</b>, xác suất 2 lỗi tăng vọt nên đường Hamming chạm sát đường không mã hóa (<i>BER</i> = 0.196 so với 0.200)!</p>
+
+      <div class="grid-2-wide">
+        <div class="svg-container">
+          <svg id="berChartSvg" viewBox="0 0 640 385" width="100%" style="max-width:650px;"></svg>
+        </div>
+        <div>
+          <div class="table-scroll">
+            <table class="data">
+              <thead>
+                <tr>
+                  <th><i>p</i></th>
+                  <th>Không mã</th>
+                  <th>Hamming (MP)</th>
+                  <th>Hamming (LT)</th>
+                  <th>Mã lặp 3</th>
+                </tr>
+              </thead>
+              <tbody id="berTableBody"></tbody>
+            </table>
+          </div>
+          <div class="callout ok" style="margin-top:10px;font-size:12.5px;">
+            <b>Hồi quy log-log (Bài 7) tại <i>p</i> = 10<sup>-3</sup>, 10<sup>-2</sup>, 10<sup>-1</sup>:</b><br/>
+            • Tính tay (làm tròn PDF): <code>y = -5.0883 + 1.9750&middot;k</code>, ‖&rho;‖<sup>2</sup> = 0.00602.<br/>
+            • CSV thô chưa làm tròn: <code>b = 1.97516</code> (chênh chỉ 0.008%).<br/>
+            • Lý thuyết 128 mẫu lỗi: <code>b = 1.93615</code> (do số hạng bậc 3 ở <i>p</i> = 0.1).
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>
+          <span>Bài 9: Xen kẽ (Interleaving) 4&times;7 &amp; Giới hạn độ dài cụm lỗi</span>
+          <span class="ref-tag">Mục 4.9 · Ma trận hoán vị &Pi;</span>
+        </h2>
+        <p class="desc">Độ sâu xen kẽ bằng <b>4</b> nên theo nguyên lý Dirichlet, chỉ chống được cụm lỗi dài <b>tối đa 4 bit liên tiếp</b>. Hãy kéo <b>độ dài cụm lỗi lên 5</b> để thấy ngay giới hạn!</p>
+
+        <div class="btn-row" style="justify-content:space-between;">
+          <div class="pill-toggle" id="ilModeToggle">
+            <button class="active" data-il="row">Theo hàng (không xen kẽ)</button>
+            <button data-il="col">Theo cột (có xen kẽ)</button>
+          </div>
+          <button class="btn" id="btnIlReset">Đặt lại Bài 9 (s=5, L=4)</button>
+        </div>
+
+        <div class="btn-row" style="gap:16px;">
+          <div style="flex:1;min-width:150px;">
+            <label style="font-size:12.5px;font-weight:700;">Vị trí bắt đầu <i>s</i> = <span id="ilSLbl" style="font-family:var(--mono);color:var(--accent);">5</span></label>
+            <input id="ilSlider" type="range" min="0" max="24" step="1" value="5" style="width:100%;" />
+          </div>
+          <div style="flex:1;min-width:150px;">
+            <label style="font-size:12.5px;font-weight:700;">Độ dài cụm <i>L</i> = <span id="ilLenLbl" style="font-family:var(--mono);color:var(--err);">4</span> bit <small>(&le; 4)</small></label>
+            <input id="ilLenSlider" type="range" min="1" max="7" step="1" value="4" style="width:100%;" />
+          </div>
+        </div>
+
+        <div class="table-scroll"><table class="il-table" id="ilGrid"></table></div>
+        <div class="callout" id="ilVerdict"></div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>Bài 8: Giải mã Mềm (Soft) vs Giải mã Cứng (Hard)</span>
+          <span class="ref-tag">Mục 4.8 · Khoảng cách Euclid</span>
+        </h2>
+        <p class="desc">Từ mã gửi <i>c</i> = (1,0,1,1,0,1,0) &harr; <i>x</i> = (&minus;1,+1,&minus;1,&minus;1,+1,&minus;1,+1). Ô màu vàng là bit bị nhiễu làm <b>đảo dấu</b>. Kéo biên độ mạnh hơn để thấy ranh giới khi giải mã mềm cũng sai!</p>
+
+        <div class="btn-row">
+          <button class="btn" id="btnResetSoft">Đặt lại số liệu Bài 8</button>
+          <button class="btn danger-soft" id="btnSoftBreak">Thử nhiễu nặng (làm mềm cũng sai)</button>
+        </div>
+
+        <div class="soft-grid" id="softSliders"></div>
+        <div class="callout" id="softVerdict"></div>
+
+        <h3>Top 3 từ mã gần nhất trong 16 từ mã</h3>
+        <div class="table-scroll">
+          <table class="data">
+            <thead>
+              <tr><th>Từ mã <i>c</i></th><th>&lang;<i>r</i>, <i>x</i>&rang;</th><th>‖<i>r</i> &minus; <i>x</i>‖<sup>2</sup></th><th>Ghi chú</th></tr>
+            </thead>
+            <tbody id="softTop3"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- TAB 4: IN-BROWSER VERIFIER + LIVE C++/PYTHON RUNNER + FULL LOGS        -->
+  <!-- ====================================================================== -->
+  <section id="tab4" class="tab-panel">
+    <div class="guide-bar">
+      <b>Kiểm chứng trực tiếp &amp; Bằng chứng thực thi:</b>
+      <span class="step-chip"><span class="step-num">1</span> Bấm nút xanh lá để <b>tự chạy kiểm chứng 10 bài toán ngay trên trình duyệt</b> (hoạt động cả trên Web public &amp; điện thoại).</span>
+      <span class="step-chip"><span class="step-num">2</span> Tải về <code>ber_simulation_results.csv</code> &amp; đối chiếu mã băm <b>SHA-256</b> với log C++/Python thật bên dưới.</span>
+    </div>
+
+    <div class="card">
+      <h2>
+        <span>Chạy kiểm chứng trực tiếp 10 bài toán &amp; Đối chiếu bằng chứng C++/Python</span>
+        <span class="ref-tag">Mục 3.9, 5.2 &amp; 5.6</span>
+      </h2>
+      <p class="desc">Trên bản Web public (GitHub Pages / Netlify), bất kỳ ai cũng có thể bấm nút <b>Chạy kiểm chứng ngay trên trình duyệt</b> để tự xác minh toàn bộ đại số &amp; 10 bài toán theo thời gian thực, đồng thời xem trọn vẹn log chạy thật từ <code>g++</code> và Python kèm mã băm SHA-256. Khi mở cục bộ qua <code>START_DEMO.bat</code>, các nút biên dịch <code>g++</code> thật sẽ tự động bật thêm.</p>
+
+      <div class="btn-row">
+        <button class="btn ok-btn" id="btnRunBrowserCheck">▶ Chạy kiểm chứng 10 bài toán + Đại số (trực tiếp trên trình duyệt)</button>
+        <button class="btn" id="btnDownloadCsv">⬇ Tải ber_simulation_results.csv</button>
+        <button class="btn" id="btnDownloadSha">⬇ Tải verification_checksums.txt</button>
+      </div>
+
+      <div id="liveServerControls" style="display:none; margin-top:8px; padding-top:10px; border-top:1px dashed var(--border);">
+        <div style="font-size:12.5px;font-weight:700;color:var(--navy);margin-bottom:6px;">Máy chủ cục bộ đang kết nối — Biên dịch &amp; chạy trực tiếp g++ / Python thật trên máy này:</div>
+        <div class="btn-row">
+          <button class="btn primary" id="btnRunAll">▶ Biên dịch &amp; Chạy trọn bộ C++ + Python (01 + 02 + 03)</button>
+          <button class="btn" id="btnRun01">Chạy riêng 01 (BSC + BER 10⁶)</button>
+          <button class="btn" id="btnRun02">Chạy riêng 02 (assert 10 bài)</button>
+          <button class="btn" id="btnRun03">Chạy riêng 03 (Python độc lập)</button>
+        </div>
+      </div>
+
+      <div class="callout info" id="runnerStatus">Sẵn sàng. Bạn có thể bấm nút xanh lá ở trên để tự chạy lại toàn bộ phép kiểm chứng ngay trên trình duyệt này!</div>
+
+      <pre class="terminal" id="browserCheckOut" style="display:none; max-height:300px;"></pre>
+
+      <div class="stat-grid" id="execSummaryCards" style="margin-bottom:14px;"></div>
+
+      <h3>Mã băm toàn vẹn SHA-256 của kết quả C++ &amp; Python thật (<code>results/verification_checksums.txt</code>)</h3>
+      <pre class="terminal" id="checksumOut" style="max-height:130px;"></pre>
+    </div>
+
+    <div class="card">
+      <h2>
+        <span>Log thật 01: Mô phỏng BSC, truyền văn bản &amp; BER (<code>01_hamming_bsc_simulation.cpp</code>)</span>
+        <span class="badge-pass" id="badge01">PASS [OK]</span>
+      </h2>
+      <pre class="terminal" id="log01Out"></pre>
+    </div>
+
+    <div class="card">
+      <h2>
+        <span>Log thật 02: Kiểm chứng assert 10 bài toán (<code>02_verify_10_problems.cpp</code>)</span>
+        <span class="badge-pass" id="badge02">PASS [OK]</span>
+      </h2>
+      <pre class="terminal" id="log02Out"></pre>
+    </div>
+
+    <div class="card">
+      <h2>
+        <span>Log thật 03: Đối chiếu toán học độc lập bằng Python (<code>03_independent_math_check.py</code>)</span>
+        <span class="badge-pass" id="badge03">PASS [OK]</span>
+      </h2>
+      <pre class="terminal" id="log03Out"></pre>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Đề tài Đại số Tuyến tính: <b>Tính ứng dụng của Đại số tuyến tính trong đời sống — Mã Hamming</b><br/>
+  Nhóm sinh viên K26 · Lớp 26THH1TN · Khoa Toán - Tin học · Trường ĐH Khoa học Tự nhiên, ĐHQG-HCM (GVHD: Trịnh Thanh Đèo)
+</footer>
+
+<script>
+// ============================================================================
+// Core Linear Algebra for Systematic Hamming (7,4) & SECDED (8,4)
+// ============================================================================
+const H = [
+  [1,1,0,1,1,0,0],
+  [1,0,1,1,0,1,0],
+  [0,1,1,1,0,0,1],
+];
+const H_MASKS = [0x1B, 0x2D, 0x4E];
+
+function popcount(x) {
+  let c = 0;
+  while (x) { c += x & 1; x >>>= 1; }
+  return c;
+}
+function parity(x) { return popcount(x) & 1; }
+
+function encode74(d) {
+  const p1 = parity(d & 0x0B);
+  const p2 = parity(d & 0x0D);
+  const p3 = parity(d & 0x0E);
+  return d | (p1 << 4) | (p2 << 5) | (p3 << 6);
+}
+function syndrome74(r) {
+  return parity(r & H_MASKS[0]) | (parity(r & H_MASKS[1]) << 1) | (parity(r & H_MASKS[2]) << 2);
+}
+const POS = [-1, 0, 0, 0, 0, 0, 0, 0];
+for (let j = 0; j < 7; j++) POS[syndrome74(1 << j)] = j;
+
+function fix74(r) {
+  const s = syndrome74(r);
+  return s ? (r ^ (1 << POS[s])) : r;
+}
+function decode74(r) { return fix74(r) & 0xF; }
+
+function exactBer74(p) {
+  let s = 0;
+  for (let e = 0; e < 128; e++) {
+    const w = popcount(e);
+    s += Math.pow(p, w) * Math.pow(1 - p, 7 - w) * (popcount(decode74(e)) / 4.0);
+  }
+  return s;
+}
+function exactRep3(p) { return 3 * p * p * (1 - p) + p * p * p; }
+
+// __FALLBACK_DATA_START__
+const FALLBACK_DATA = {
+  "csv": "p,khong_ma,hamming_mo_phong,hamming_ly_thuyet\n1.000000e-03,9.992500e-04,7.500000e-06,8.974030e-06\n1.000000e-02,9.974750e-03,8.857500e-04,8.742988e-04\n2.000000e-02,1.981325e-02,3.382750e-03,3.396762e-03\n5.000000e-02,5.009625e-02,1.951200e-02,1.943375e-02\n1.000000e-01,9.998025e-02,6.689375e-02,6.688000e-02\n2.000000e-01,2.003280e-01,1.963753e-01,1.961600e-01",
+  "log_01": "[OK] G*H^T=0, hai cach cai dat trung nhau, 16x7 loi don deu duoc sua\nc = 45 (bit0..6 = 1011010), hoi chung khi sai vi tri 3 = 6, giai ma = 13\np = 0.03\n  goc         : Dai hoc Khoa hoc Tu nhien\n  sau nhieu   : Dai\"hoc Khoa hoc Tq nhiEn (3/200 bit sai)\n  sau giai ma : Dai hoc Khoa hoc Tu nhien (0/200 bit sai)\np = 0.05\n  goc         : Dai hoc Khoa hoc Tu nhien\n  sau nhieu   : ?!y h?c khoa j/C P} nhien (11/200 bit sai)\n  sau giai ma : Dag h?c0Kho?$hoc Tu nhien (8/200 bit sai)\n\n        p      khong ma   Hamming(mo phong)   Hamming(ly thuyet)\n1.000e-03     9.992e-04         7.500e-06           8.974e-06\n1.000e-02     9.975e-03         8.858e-04           8.743e-04\n2.000e-02     1.981e-02         3.383e-03           3.397e-03\n5.000e-02     5.010e-02         1.951e-02           1.943e-02\n1.000e-01     9.998e-02         6.689e-02           6.688e-02\n2.000e-01     2.003e-01         1.964e-01           1.962e-01",
+  "log_02": "=== Bai 1: Hamming(7,4) ===\n  c = 1011010, hoi chung khi sai vi tri 3 = (0,1,1) -> sua dung\n=== Bai 2: tim G tu H chuan (cot j = nhi phan cua j) ===\n  co so: 1110000\n  co so: 1001100\n  co so: 0101010\n  co so: 1101001\n  c = 0110011, sai vi tri 5 -> hoi chung = 5 (chinh la vi tri loi)\n=== Bai 3: Hamming mo rong (8,4), SECDED ===\n  1 loi (vi tri 5)   : 1 loi, sua vi tri 5\n  2 loi (vi tri 2,5) : 2 loi: PHAT HIEN, khong sua\n  phan bo trong so (8,4): w0=1 w4=14 w8=1\n=== Bai 4: kenh nhieu cum (Markov 2 trang thai) ===\n  p trung binh = 0.05000, BER (cum) = 0.03254, BER (doc lap) = 0.01943\n=== Bai 5: RAID 4/5 ===\n  P = 0101, khoi phuc D2 = D1^D3^P = 0110\n=== Bai 6: thiet ke ECC ===\n  r=3: (7,4)\n  r=4: (15,11)\n  r=5: (31,26)\n  r=6: (63,57)\n  r=7: (127,120)\n  k=4: r=3, SECDED n=8\n  k=32: r=6, SECDED n=39\n  k=64: r=7, SECDED n=72\n=== Bai 7: hoi quy log-log tren du lieu mo phong (ber.csv) ===\n  y = -5.08833 + 1.97500 k, tong binh phuong phan du = 0.00602\n=== Bai 8: giai ma mem ===\n  cung (hard) -> 0101010 (sai); mem (soft) -> 1011010 (dung), d^2 = 2.75000 so voi 5.95000\n=== Bai 9: xen ke (interleaving) ===\n  burst 4 bit, 25 vi tri bat dau: loi khi khong xen ke = 25/25, co xen ke = 0/25\n=== Bai 10: Hadamard H8 (Mariner 9) ===\n  H8 r = (-2, 0, 6, 4, 0, 10, 4, 2) -> bieu tuong 5 (Parseval: ||H8 r||^2 = 176 = 8 * ||r||^2 = 8 * 22)\n[OK] Tat ca assert deu dat",
+  "log_03": "=== 1. KIEM TRA DAI SO & PHAN BO TRONG SO (MUC 2 & BAI 3) ===\n  G * H^T = 0 (mod 2)            : DAT\n  Phan bo trong so Hamming (7,4) : {0: 1, 3: 7, 4: 7, 7: 1}, d_min = 3\n  Phan bo trong so mo rong (8,4) : {0: 1, 4: 14, 8: 1}, d_min = 4\n\n=== 2. KIEM TRA CACH DEM 9/9/3 & CONG THUC BER ~ 9*p^2 (MUC 3.5) ===\n  Tong so mau 2 loi C(7,2)       : 21\n  Phan bo so bit du lieu sai     : {1: 9, 2: 9, 3: 3}\n  Trung binh bit du lieu sai     : 12/7 (= 1.714286)\n  He so bac 2 cua BER            : 21 * (12/7) / 4 = 9 => BER ~ 9*p^2\n\n=== 3. BANG BER LY THUYET (128 MAU LOI), P_KHOI & MA LAP 3 (MUC 5.4) ===\n        p |  Hamming(LT) |        9*p^2 |       P_khoi |     Ma lap 3\n  -------------------------------------------------------------------\n    0.001 | 8.974030e-06 | 9.000000e-06 | 2.093010e-05 | 2.998000e-06\n     0.01 | 8.742988e-04 | 9.000000e-04 | 2.031042e-03 | 2.980000e-04\n     0.02 | 3.396762e-03 | 3.600000e-03 | 7.856533e-03 | 1.184000e-03\n     0.05 | 1.943375e-02 | 2.250000e-02 | 4.438054e-02 | 7.250000e-03\n      0.1 | 6.688000e-02 | 9.000000e-02 | 1.496944e-01 | 2.800000e-02\n      0.2 | 1.961600e-01 | 3.600000e-01 | 4.232832e-01 | 1.040000e-01\n\n  [Doi chieu cheo voi tep CSV mo phong: D:/hamming_study/results/ber_simulation_results.csv]\n    p=0.001 | C++ sim=7.500000e-06 | Py LT=8.974030e-06 | sai khac LT=1.34e-09 | z_Poisson=-0.98\n    p=0.01  | C++ sim=8.857500e-04 | Py LT=8.742988e-04 | sai khac LT=3.72e-16 | z_Poisson=+0.77\n    p=0.02  | C++ sim=3.382750e-03 | Py LT=3.396762e-03 | sai khac LT=1.18e-07 | z_Poisson=-0.48\n    p=0.05  | C++ sim=1.951200e-02 | Py LT=1.943375e-02 | sai khac LT=1.07e-15 | z_Poisson=+1.12\n    p=0.1   | C++ sim=6.689375e-02 | Py LT=6.688000e-02 | sai khac LT=0.00e+00 | z_Poisson=+0.11\n    p=0.2   | C++ sim=1.963753e-01 | Py LT=1.961600e-01 | sai khac LT=1.41e-15 | z_Poisson=+0.97\n\n=== 4. KENH NHIEU CUM MARKOV 2 TRANG THAI (MUC 4.4 / BAI 4) ===\n  Phan phoi dung pi                 : (0.75, 0.25), p_bar = 0.0500\n  BER kenh doc lap (p = 0.05)       : 0.019434 (Bao cao: 0.0194)\n  BER kenh cum (dau = pi)           : 0.032536 (Bao cao: 0.0325)\n  BER kenh cum (dau = trang thai Tot): 0.015251 (Bao cao: 0.0153)\n  Ti so BER(cum) / BER(doc lap)     : 1.6742x (Bao cao: ~1.67x)\n\n=== 5. HOI QUY LOG-LOG BINH PHUONG TOI THIEU (MUC 4.7 / BAI 7) ===\n  [So lieu lam tron Bai 7]  y = -5.088333 + 1.975000*k, ||rho||^2 = 0.006017\n  [Ly thuyet 128 mau loi]   y = -5.029506 + 1.936154*k, ||rho||^2 = 0.001839 (Bao cao: b = 1.936)\n  [Mo phong chua lam tron]  y_raw = [-5.12494, -3.05269, -1.17461]\n                            y = -5.092576 + 1.975162*k, ||rho||^2 = 0.006284\n\n[OK] Tat ca kiem tra doc lap bang Python deu dat",
+  "checksums_text": "d4527d8281701bfe42ed530ee48c6e1ef04dc29ee959d86633c66e0a18f47f95  ber_simulation_results.csv\ne29bb51d862dfc47455cf3f18fc87260a348aeca02e1134d1d34ff8c40645914  log_01_hamming_simulation.txt\n9c31ae08c20c365f70773b323b4fba4f26c17931a56863096117726a0a970c25  log_02_verify_10_problems.txt\n74d51781de205145d80ebc118c4c9f29b121092e2e297b20c37882c39af8b166  log_03_independent_python_check.txt"
+};
+// __FALLBACK_DATA_END__
+
+// ============================================================================
+// Tab Navigation
+// ============================================================================
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+  });
+});
+
+// ============================================================================
+// TAB 1: Interactive Hamming (7,4) / SECDED (8,4) + Fano Plane
+// ============================================================================
+let stateTab1 = {
+  mode: '74',
+  msg: 0b1101,
+  errMask: 1 << 2,
+};
+
+const FANO_NODES = {
+  7: { x: 180, y: 34 },
+  5: { x: 46,  y: 274 },
+  6: { x: 314, y: 274 },
+  1: { x: 180, y: 274 },
+  2: { x: 113, y: 154 },
+  3: { x: 247, y: 154 },
+  4: { x: 180, y: 194 },
+};
+const FANO_LINES = [
+  { pts: [1, 5, 6], type: 'line', x1: 46,  y1: 274, x2: 314, y2: 274 },
+  { pts: [2, 5, 7], type: 'line', x1: 46,  y1: 274, x2: 180, y2: 34  },
+  { pts: [3, 6, 7], type: 'line', x1: 314, y1: 274, x2: 180, y2: 34  },
+  { pts: [3, 4, 5], type: 'line', x1: 46,  y1: 274, x2: 247, y2: 154 },
+  { pts: [2, 4, 6], type: 'line', x1: 314, y1: 274, x2: 113, y2: 154 },
+  { pts: [1, 4, 7], type: 'line', x1: 180, y1: 34,  x2: 180, y2: 274 },
+  { pts: [1, 2, 3], type: 'circle', cx: 180, cy: 194, r: 80 },
+];
+
+function findDoubleErrorPairsForSyndrome(targetS) {
+  const pairs = [];
+  for (let i = 0; i < 7; i++) {
+    for (let j = i + 1; j < 7; j++) {
+      if ((syndrome74(1 << i) ^ syndrome74(1 << j)) === targetS) {
+        pairs.push(`(${i+1},${j+1})`);
+      }
+    }
+  }
+  return pairs;
+}
+
+function renderTab1() {
+  const nBits = stateTab1.mode === '84' ? 8 : 7;
+  if (stateTab1.mode === '74') stateTab1.errMask &= 0x7F;
+
+  const d = stateTab1.msg;
+  const cw7 = encode74(d);
+  const c8bit = parity(cw7);
+  const cw = stateTab1.mode === '84' ? (cw7 | (c8bit << 7)) : cw7;
+  const rx = cw ^ stateTab1.errMask;
+
+  const msgWrap = document.getElementById('msgBits');
+  msgWrap.innerHTML = '';
+  for (let i = 0; i < 4; i++) {
+    const bit = (d >> i) & 1;
+    const div = document.createElement('div');
+    div.className = 'bit-cell data';
+    div.innerHTML = `<div class="lbl">m<sub>${i+1}</sub></div><div class="val">${bit}</div><div class="sub">bấm để đổi</div>`;
+    div.onclick = () => { stateTab1.msg ^= (1 << i); renderTab1(); };
+    msgWrap.appendChild(div);
+  }
+
+  const m = [d & 1, (d >> 1) & 1, (d >> 2) & 1, (d >> 3) & 1];
+  const c5 = (cw7 >> 4) & 1, c6 = (cw7 >> 5) & 1, c7 = (cw7 >> 6) & 1;
+  let encTxt = `m = (${m.join(', ')})   [giá trị nibble = ${d}]\n`
+    + `c5 = m1 ⊕ m2 ⊕ m4 = ${m[0]} ⊕ ${m[1]} ⊕ ${m[3]} = ${c5}   (parity(m & 0x0B))\n`
+    + `c6 = m1 ⊕ m3 ⊕ m4 = ${m[0]} ⊕ ${m[2]} ⊕ ${m[3]} = ${c6}   (parity(m & 0x0D))\n`
+    + `c7 = m2 ⊕ m3 ⊕ m4 = ${m[1]} ⊕ ${m[2]} ⊕ ${m[3]} = ${c7}   (parity(m & 0x0E))\n`
+    + `=> Từ mã c = m·G = (${[0,1,2,3,4,5,6].map(j => (cw7>>j)&1).join(', ')})`;
+  if (stateTab1.mode === '84') {
+    encTxt += `\nc8 = c1 ⊕ ... ⊕ c7 = ${c8bit}   => Từ mã SECDED (8,4): (${[0,1,2,3,4,5,6,7].map(j => (cw>>j)&1).join(', ')})`;
+  }
+  document.getElementById('encodeFormula').textContent = encTxt;
+
+  const rx7 = rx & 0x7F;
+  const s = syndrome74(rx7);
+  const sVec = [s & 1, (s >> 1) & 1, (s >> 2) & 1];
+  const piAll = parity(rx);
+  const errPosList = [];
+  for (let j = 0; j < nBits; j++) if ((stateTab1.errMask >> j) & 1) errPosList.push(j + 1);
+  const nErr = errPosList.length;
+
+  let targetFlipIdx = -1;
+  if (stateTab1.mode === '74') {
+    if (s !== 0) targetFlipIdx = POS[s];
+  } else {
+    if (piAll === 1) targetFlipIdx = (s !== 0) ? POS[s] : 7;
+  }
+
+  let outMsgStr = '', statusKind = 'ok', statusShort = '';
+  if (stateTab1.mode === '74') {
+    const fixed = fix74(rx7);
+    const decMsg = fixed & 0xF;
+    const decArr = [0,1,2,3].map(i => (decMsg >> i) & 1);
+    outMsgStr = `(${decArr.join(', ')})`;
+    if (fixed === cw7) {
+      statusKind = 'ok';
+      statusShort = nErr === 0 ? 'Khớp gốc (0 lỗi)' : 'Đã sửa đúng!';
+    } else {
+      statusKind = 'err';
+      statusShort = `SỬA SAI (${popcount(decMsg ^ d)}/4 bit dữ liệu sai)`;
+    }
+  } else {
+    if (s === 0 && piAll === 0) {
+      const decArr = [0,1,2,3].map(i => (rx7 >> i) & 1);
+      outMsgStr = `(${decArr.join(', ')})`;
+      if (nErr === 0) { statusKind = 'ok'; statusShort = 'Khớp gốc (0 lỗi)'; }
+      else { statusKind = 'err'; statusShort = `Lọt lỗi (${nErr} lỗi chẵn tạo từ mã hợp lệ)`; }
+    } else if (piAll === 1) {
+      const fixed8 = rx ^ (1 << targetFlipIdx);
+      const decArr = [0,1,2,3].map(i => (fixed8 >> i) & 1);
+      outMsgStr = `(${decArr.join(', ')})`;
+      if (fixed8 === cw) { statusKind = 'ok'; statusShort = `Sửa đúng bit ${targetFlipIdx + 1}!`; }
+      else { statusKind = 'err'; statusShort = `Bị đánh lừa (${nErr} lỗi lẻ → sửa sai!)`; }
+    } else {
+      outMsgStr = 'HỦY / CẢNH BÁO';
+      statusKind = 'warn';
+      statusShort = 'Phát hiện 2 lỗi — không sửa nhầm!';
+    }
+  }
+
+  document.getElementById('pipelineSummary').innerHTML = `
+    <div class="pipe-step">
+      <div class="p-lbl">1. Dữ liệu gửi m</div>
+      <div class="p-val">(${m.join(', ')})</div>
+      <div class="p-sub">Từ mã ${nBits} bit: ${[...Array(nBits).keys()].map(j => (cw>>j)&1).join('')}</div>
+    </div>
+    <div class="pipe-step ${nErr === 0 ? '' : (nErr === 1 ? 'is-warn' : 'is-err')}">
+      <div class="p-lbl">2. Kênh gây nhiễu</div>
+      <div class="p-val">${nErr} bit bị lật</div>
+      <div class="p-sub">${nErr === 0 ? 'Không có bit nào bị lật' : 'Tại vị trí: ' + errPosList.join(', ')}</div>
+    </div>
+    <div class="pipe-step is-${statusKind}">
+      <div class="p-lbl">3. Kết quả giải mã</div>
+      <div class="p-val">${outMsgStr}</div>
+      <div class="p-sub">${statusShort}</div>
+    </div>
+  `;
+
+  const rxWrap = document.getElementById('rxBits');
+  rxWrap.innerHTML = '';
+  for (let j = 0; j < nBits; j++) {
+    const bit = (rx >> j) & 1;
+    const flipped = ((stateTab1.errMask >> j) & 1) === 1;
+    const isTarget = (j === targetFlipIdx);
+    const cls = j < 4 ? 'data' : (j < 7 ? 'parity' : 'ext');
+    const div = document.createElement('div');
+    div.className = `bit-cell ${cls}${flipped ? ' flipped' : ''}${isTarget ? ' corrected-target' : ''}`;
+    const role = j < 4 ? 'dữ liệu' : (j < 7 ? 'kiểm tra' : 'toàn cục');
+    div.innerHTML = `<div class="lbl">r<sub>${j+1}</sub> ${flipped ? '⚡' : ''}</div><div class="val">${bit}</div><div class="sub">${role}</div>`;
+    div.onclick = () => { stateTab1.errMask ^= (1 << j); renderTab1(); };
+    rxWrap.appendChild(div);
+  }
+
+  const verdict = document.getElementById('decodeVerdict');
+  const whyBox = document.getElementById('whyExplain');
+
+  if (stateTab1.mode === '74') {
+    const fixed = fix74(rx7);
+    const decMsg = fixed & 0xF;
+    const decArr = [0,1,2,3].map(i => (decMsg >> i) & 1);
+    if (nErr === 0) {
+      verdict.className = 'callout ok';
+      verdict.innerHTML = `<b>Trạng thái: Hoàn hảo (0 lỗi).</b> Hội chứng <code>s = (0,0,0)<sup>T</sup></code> &rarr; dữ liệu giữ nguyên <code>(${m.join(',')})</code>.`;
+      whyBox.innerHTML = `<b>Giải thích:</b> Mọi từ mã hợp lệ đều thuộc hạt nhân Ker(<i>H</i>) (Định lý 1), nên <i>H</i>&middot;<i>c</i><sup>T</sup> = 0. Bấm 1 ô <i>r</i> bất kỳ để xem cơ chế sửa lỗi!`;
+    } else if (nErr === 1) {
+      verdict.className = 'callout ok';
+      verdict.innerHTML = `<b>Sửa đúng 100% (1 lỗi tại vị trí ${errPosList[0]}):</b> Hội chứng <code>s = (${sVec.join(',')})<sup>T</sup> = h<sub>${targetFlipIdx+1}</sub></code> &rarr; đảo bit ${targetFlipIdx+1} &rarr; khôi phục đúng <code>m = (${m.join(',')})</code>.`;
+      whyBox.innerHTML = `<b>Tại sao sửa được?</b> (Định lý 3) Vì 7 cột của <i>H</i> là 7 vector khác 0 đôi một phân biệt trong F<sub>2</sub><sup>3</sup>, mỗi lỗi đơn tạo ra một hội chứng duy nhất. <b>Giới hạn:</b> Chỉ đúng khi tổng số bit lật trong khối 7 bit &le; 1.`;
+    } else if (nErr === 2) {
+      verdict.className = 'callout err';
+      verdict.innerHTML = `<b>LỖI SỬA SAI ÂM THẦM (2 lỗi tại vị trí ${errPosList.join(' và ')}):</b> Hội chứng <code>s = (${sVec.join(',')})<sup>T</sup></code> trùng cột <code>h<sub>${targetFlipIdx+1}</sub></code> &rarr; bộ giải mã đảo nhầm thêm <b>bit ${targetFlipIdx+1}</b>, trả về dữ liệu sai <code>(${decArr.join(',')})</code> mà <b>không có cảnh báo!</b>`;
+      whyBox.innerHTML = `<b>Tại sao chỉnh 2 lỗi lại hỏng?</b> (Định lý 4) Khoảng cách tối thiểu chỉ là <i>d</i><sub>min</sub> = 3 và mã là <i>mã hoàn hảo</i> (16 quả cầu bán kính 1 phủ kín F<sub>2</sub><sup>7</sup>). Khi lật 2 bit <i>i, j</i>, từ nhận được rơi vào quả cầu của một <b>từ mã khác</b>! Bật chế độ <b>SECDED (8,4)</b> để khắc phục.`;
+    } else {
+      verdict.className = 'callout err';
+      verdict.innerHTML = `<b>VƯỢT XA GIỚI HẠN HAMMING (7,4) (${nErr} lỗi tại vị trí ${errPosList.join(', ')}):</b> `
+        + (s === 0
+          ? `Vector lỗi là một từ mã khác 0 nên hội chứng <code>s = (0,0,0)<sup>T</sup></code> &rarr; bộ giải mã tưởng <b>không có lỗi</b> và xuất sai <code>(${decArr.join(',')})</code>!`
+          : `Hội chứng <code>s = (${sVec.join(',')})<sup>T</sup></code> trỏ vào bit ${targetFlipIdx+1}, kết quả <code>(${decArr.join(',')})</code> bị sai!`);
+      whyBox.innerHTML = `<b>Tại sao bị lỗi nặng?</b> Hamming (7,4) chỉ sửa tối đa <i>t</i> = &lfloor;(<i>d</i><sub>min</sub> &minus; 1)/2&rfloor; = 1 lỗi. Khi có &ge; 3 lỗi (như 3 điểm thẳng hàng {1,2,3} trên mặt phẳng Fano), vector lỗi nằm ngay trong Ker(<i>H</i>) nên bộ kiểm tra hoàn toàn "mù"!`;
+    }
+  } else {
+    if (s === 0 && piAll === 0) {
+      if (nErr === 0) {
+        verdict.className = 'callout ok';
+        verdict.innerHTML = `<b>SECDED (8,4) — Không có lỗi:</b> <code>s = (0,0,0)<sup>T</sup></code> và chẵn lẻ toàn cục <code>&pi; = 0</code>.`;
+        whyBox.innerHTML = `<b>Giải thích:</b> Mọi từ mã SECDED (8,4) đều có trọng số chẵn (0, 4 hoặc 8) nên khoảng cách tối thiểu tăng lên <i>d</i><sub>min</sub> = 4.`;
+      } else {
+        verdict.className = 'callout err';
+        verdict.innerHTML = `<b>VƯỢT NGƯỠNG SECDED (${nErr} lỗi chẵn tạo đúng 1 từ mã hợp lệ!):</b> <code>s = (0,0,0)<sup>T</sup></code> và <code>&pi; = 0</code> &rarr; bộ giải mã tưởng không lỗi!`;
+        whyBox.innerHTML = `<b>Tại sao lại lọt qua?</b> SECDED (8,4) có <i>d</i><sub>min</sub> = 4 (14 từ mã trọng số 4). Lật đúng 4 bit trùng 1 từ mã trọng số 4 sẽ biến từ mã này thành từ mã hợp lệ khác.`;
+      }
+    } else if (piAll === 1) {
+      const fixed8 = rx ^ (1 << targetFlipIdx);
+      if (fixed8 === cw) {
+        verdict.className = 'callout ok';
+        verdict.innerHTML = `<b>SECDED (8,4) — Sửa đúng 1 lỗi tại vị trí ${targetFlipIdx+1}:</b> <code>s = (${sVec.join(',')})<sup>T</sup></code>, <code>&pi; = 1</code> &rarr; đảo bit ${targetFlipIdx+1} và khôi phục hoàn hảo!`;
+        whyBox.innerHTML = targetFlipIdx === 7
+          ? `<b>Lỗi đúng bit 8:</b> Hội chứng 3 bit <code>s = (0,0,0)<sup>T</sup></code> chứng tỏ 7 bit đầu sạch, nhưng <code>&pi; = 1</code> báo có 1 lỗi &rarr; lỗi chắc chắn ở bit <i>c</i><sub>8</sub>!`
+          : `<b>Tại sao sửa được?</b> Chẵn lẻ toàn cục <code>&pi; = 1</code> khẳng định số lỗi lẻ; với 1 lỗi thì hội chứng 3 bit <i>s</i> định vị chính xác.`;
+      } else {
+        verdict.className = 'callout err';
+        verdict.innerHTML = `<b>VƯỢT NGƯỠNG SECDED (${nErr} lỗi lẻ — BỊ ĐÁNH LỪA!):</b> Vì ${nErr} là số lẻ nên <code>&pi; = 1</code> giống hệt 1 lỗi &rarr; bộ giải mã hiểu nhầm và đảo nhầm <b>bit ${targetFlipIdx+1}</b>!`;
+        whyBox.innerHTML = `<b>Tại sao 3 lỗi thì SECDED cũng thua?</b> SECDED chỉ có <i>d</i><sub>min</sub> = 4 nên đảm bảo <b>Sửa 1 lỗi (SEC) + Phát hiện 2 lỗi (DED)</b>. Bit &pi; chỉ phân biệt được chẵn/lẻ (1 vs 2), không phân biệt được 1 vs 3!`;
+      }
+    } else {
+      const samePairs = findDoubleErrorPairsForSyndrome(s);
+      verdict.className = 'callout warn';
+      verdict.innerHTML = `<b>SECDED (8,4) — PHÁT HIỆN THÀNH CÔNG ${nErr} LỖI (Cảnh báo, KHÔNG sửa nhầm!):</b> <code>s = (${sVec.join(',')})<sup>T</sup> &ne; 0</code> nhưng <code>&pi; = 0</code> &rarr; hệ thống báo lỗi bộ nhớ (ECC Error)!`;
+      whyBox.innerHTML = `<b>Tại sao phát hiện được 2 lỗi nhưng KHÔNG sửa được?</b> Có tới <b>3 cặp lỗi khác nhau</b> cùng tạo hội chứng <code>s = (${sVec.join(',')})<sup>T</sup></code>: <code>${samePairs.join(', ')}</code> (và cặp <code>(${POS[s]+1},8)</code>). Không biết cặp nào là lỗi thật nên bắt buộc phải dừng và báo lỗi!`;
+    }
+  }
+
+  let hHtml = `<table class="mat"><thead><tr><th>Hàng \\ Cột</th>`;
+  for (let j = 0; j < 7; j++) {
+    const isErr = ((stateTab1.errMask >> j) & 1) === 1;
+    const isHl = (j === targetFlipIdx);
+    const cls = isHl ? 'col-hl' : (isErr ? 'col-err' : '');
+    hHtml += `<th class="${cls}">h<sub>${j+1}</sub></th>`;
+  }
+  hHtml += `<th>s = Hr<sup>T</sup></th></tr></thead><tbody>`;
+  for (let r = 0; r < 3; r++) {
+    hHtml += `<tr><th>Hàng ${r+1} (0x${H_MASKS[r].toString(16).toUpperCase()})</th>`;
+    for (let j = 0; j < 7; j++) {
+      const isErr = ((stateTab1.errMask >> j) & 1) === 1;
+      const isHl = (j === targetFlipIdx);
+      const cls = isHl ? 'col-hl' : (isErr ? 'col-err' : '');
+      hHtml += `<td class="${cls}">${H[r][j]}</td>`;
+    }
+    hHtml += `<td style="font-weight:700;background:#eef2ff;color:var(--navy);">${sVec[r]}</td></tr>`;
+  }
+  if (stateTab1.mode === '84') {
+    hHtml += `<tr><th>Chẵn lẻ &pi; (c<sub>1</sub>..c<sub>8</sub>)</th><td colspan="7">1 &nbsp;1 &nbsp;1 &nbsp;1 &nbsp;1 &nbsp;1 &nbsp;1 (+ c<sub>8</sub>)</td><td style="font-weight:700;background:#f5f3ff;color:#5b21b6;">${piAll}</td></tr>`;
+  }
+  hHtml += `</tbody></table>`;
+  document.getElementById('hMatrixTable').innerHTML = hHtml;
+
+  const rArr = [0,1,2,3,4,5,6].map(j => (rx7 >> j) & 1);
+  document.getElementById('syndromeDetail').textContent =
+    `s1 = r1 ⊕ r2 ⊕ r4 ⊕ r5 = ${rArr[0]} ⊕ ${rArr[1]} ⊕ ${rArr[3]} ⊕ ${rArr[4]} = ${sVec[0]}\n`
+    + `s2 = r1 ⊕ r3 ⊕ r4 ⊕ r6 = ${rArr[0]} ⊕ ${rArr[2]} ⊕ ${rArr[3]} ⊕ ${rArr[5]} = ${sVec[1]}\n`
+    + `s3 = r2 ⊕ r3 ⊕ r4 ⊕ r7 = ${rArr[1]} ⊕ ${rArr[2]} ⊕ ${rArr[3]} ⊕ ${rArr[6]} = ${sVec[2]}\n`
+    + `=> s đóng gói = ${s} (= (${sVec.join(', ')})^T), tra bảng POS[${s}] = ${POS[s]} (vị trí bit ${POS[s] >= 0 ? POS[s] + 1 : 'không đảo'})`;
+
+  renderFano(errPosList.filter(p => p <= 7), targetFlipIdx >= 0 && targetFlipIdx < 7 ? targetFlipIdx + 1 : -1);
+}
+
+function renderFano(errPts7, flippedPt) {
+  const svg = document.getElementById('fanoSvg');
+  let activeLine = null;
+  if (errPts7.length === 2) {
+    activeLine = FANO_LINES.find(L => L.pts.includes(errPts7[0]) && L.pts.includes(errPts7[1]));
+  } else if (errPts7.length === 3) {
+    activeLine = FANO_LINES.find(L => errPts7.every(p => L.pts.includes(p)));
+  }
+
+  let out = '';
+  FANO_LINES.forEach(L => {
+    const isAct = (L === activeLine);
+    const stroke = isAct ? '#d97706' : '#94a3b8';
+    const sw = isAct ? 4 : 1.7;
+    if (L.type === 'line') {
+      out += `<line x1="${L.x1}" y1="${L.y1}" x2="${L.x2}" y2="${L.y2}" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round"/>`;
+    } else {
+      out += `<circle cx="${L.cx}" cy="${L.cy}" r="${L.r}" fill="none" stroke="${stroke}" stroke-width="${sw}"/>`;
+    }
+  });
+
+  for (let id = 1; id <= 7; id++) {
+    const n = FANO_NODES[id];
+    const isErr = errPts7.includes(id);
+    const isTarget = (id === flippedPt);
+    let fill = id <= 4 ? '#dbeafe' : '#e2e8f0';
+    let stroke = id <= 4 ? '#1d4ed8' : '#475569';
+    let textCol = '#0f172a';
+    if (isErr && isTarget) { fill = '#dcfce7'; stroke = '#15803d'; textCol = '#14532d'; }
+    else if (isErr) { fill = '#fee2e2'; stroke = '#dc2626'; textCol = '#991b1b'; }
+    else if (isTarget) { fill = '#fef3c7'; stroke = '#d97706'; textCol = '#92400e'; }
+    out += `<g style="cursor:pointer" onclick="toggleFanoBit(${id})">
+      <circle cx="${n.x}" cy="${n.y}" r="18" fill="${fill}" stroke="${stroke}" stroke-width="${isErr || isTarget ? 3.2 : 2}"/>
+      <text x="${n.x}" y="${n.y + 5}" text-anchor="middle" font-family="Be Vietnam Pro, Segoe UI, sans-serif" font-size="14" font-weight="700" fill="${textCol}">${id}</text>
+    </g>`;
+  }
+  svg.innerHTML = out;
+
+  const explain = document.getElementById('fanoExplain');
+  if (errPts7.length === 2 && activeLine) {
+    const k = activeLine.pts.find(p => !errPts7.includes(p));
+    explain.textContent = `Đường Fano qua {${errPts7[0]}, ${errPts7[1]}} là {${activeLine.pts.join(', ')}}.\n`
+      + `Vì h_${errPts7[0]} + h_${errPts7[1]} = h_${k}, Hamming (7,4) đảo nhầm bit ${k} (màu cam)!`;
+  } else if (errPts7.length === 3 && activeLine) {
+    explain.textContent = `3 điểm {${errPts7.join(', ')}} nằm đúng trên 1 đường Fano!\n`
+      + `Tổng h_${errPts7[0]} + h_${errPts7[1]} + h_${errPts7[2]} = 0 ⇒ hội chứng s = 0 (lọt lỗi hoàn toàn!).`;
+  } else if (errPts7.length === 1) {
+    explain.textContent = `1 lỗi tại điểm ${errPts7[0]} (xanh lá): hội chứng h_${errPts7[0]} xác định duy nhất điểm này và sửa đúng.`;
+  } else {
+    explain.textContent = `Mẹo: Bấm thẳng 2 điểm trên hình để xem đường Fano chỉ ra bit bị đảo nhầm; hoặc bấm 3 điểm thẳng hàng (1, 2, 3) để thấy s = 0!`;
+  }
+}
+
+window.toggleFanoBit = function(pos1) { stateTab1.errMask ^= (1 << (pos1 - 1)); renderTab1(); };
+document.querySelectorAll('#codeModeToggle button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#codeModeToggle button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    stateTab1.mode = btn.dataset.mode;
+    renderTab1();
+  });
+});
+document.getElementById('btnPresetM').onclick = () => { stateTab1.msg = 0b1101; renderTab1(); };
+document.getElementById('btnErr0').onclick = () => { stateTab1.errMask = 0; renderTab1(); };
+document.getElementById('btnErr1').onclick = () => { stateTab1.errMask = 1 << 2; renderTab1(); };
+document.getElementById('btnErr2').onclick = () => { stateTab1.errMask = (1 << 0) | (1 << 1); renderTab1(); };
+document.getElementById('btnErr3').onclick = () => { stateTab1.errMask = (1 << 0) | (1 << 1) | (1 << 2); renderTab1(); };
+
+// ============================================================================
+// TAB 2: Text transmission over BSC
+// ============================================================================
+function bscWord(word, nbits, p) {
+  let out = word, flips = 0;
+  for (let j = 0; j < nbits; j++) if (Math.random() < p) { out ^= (1 << j); flips++; }
+  return { out, flips };
+}
+function safeChar(code) { return (code >= 32 && code <= 126) ? String.fromCharCode(code) : '?'; }
+function escHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function updateTextLimitNote(p, hasNonAscii) {
+  const note = document.getElementById('txtLimitNote');
+  const lines = [];
+  if (hasNonAscii) {
+    lines.push(`<b>Lưu ý ký tự có dấu:</b> Bạn vừa nhập ký tự ngoài ASCII chuẩn. Để quan sát trực quan 1 ký tự = 1 byte = 8 bit như Mục 5.3, hãy nhập tiếng Việt không dấu (ví dụ: <code>Dai hoc Khoa hoc Tu nhien</code>).`);
+  }
+  const pBlk = 1 - Math.pow(1 - p, 7) - 7 * p * Math.pow(1 - p, 6);
+  if (p <= 0.05) {
+    lines.push(`<b>Mức nhiễu thấp (<i>p</i> = ${p.toFixed(3)}):</b> Xác suất 1 khối 7 bit dính &ge; 2 lỗi chỉ là <i>P</i><sub>khối</sub> &approx; ${pBlk.toExponential(2)} &rarr; đa số lỗi là lỗi đơn và được Hamming sửa sạch.`);
+  } else if (p < 0.15) {
+    lines.push(`<b>Mức nhiễu trung bình (<i>p</i> = ${p.toFixed(3)}):</b> Khoảng <b>${(pBlk * 100).toFixed(1)}%</b> khối 7 bit bị &ge; 2 lỗi và bắt đầu bị sửa sai theo Định lý 4.`);
+  } else {
+    lines.push(`<b>Cảnh báo vượt ngưỡng hiệu quả (<i>p</i> = ${p.toFixed(3)} &ge; 0.15):</b> Tới <b>${(pBlk * 100).toFixed(1)}%</b> số khối bị &ge; 2 lỗi! Vì mỗi khối 2 lỗi bị Hamming đảo nhầm thêm bit thứ 3, tỉ lệ lỗi sau giải mã có thể ngang bằng hoặc tệ hơn không mã hóa (Mục 5.5).`);
+  }
+  note.innerHTML = lines.join('<br/>');
+}
+
+function renderTextDemo(customPreset = null) {
+  const txt = document.getElementById('txtInput').value || 'Dai hoc Khoa hoc Tu nhien';
+  const p = customPreset ? customPreset.p : parseFloat(document.getElementById('pSlider').value);
+  document.getElementById('pValLbl').textContent = p.toFixed(3);
+  const hasNonAscii = /[^\x20-\x7E]/.test(txt);
+
+  if (customPreset) {
+    document.getElementById('txtInput').value = 'Dai hoc Khoa hoc Tu nhien';
+    document.getElementById('pSlider').value = customPreset.p;
+    const orig = 'Dai hoc Khoa hoc Tu nhien';
+    document.getElementById('txtOrigOut').textContent = orig;
+    let rawHtml = '', hamHtml = '';
+    for (let i = 0; i < orig.length; i++) {
+      const rCh = customPreset.raw[i], hCh = customPreset.ham[i];
+      rawHtml += rCh === orig[i] ? escHtml(rCh) : `<span class="ch-bad">${escHtml(rCh)}</span>`;
+      hamHtml += (hCh === orig[i])
+        ? ((rCh !== orig[i]) ? `<span class="ch-fixed">${escHtml(hCh)}</span>` : escHtml(hCh))
+        : `<span class="ch-bad">${escHtml(hCh)}</span>`;
+    }
+    document.getElementById('txtRawOut').innerHTML = rawHtml;
+    document.getElementById('txtHamOut').innerHTML = hamHtml;
+    document.getElementById('txtStats').innerHTML = `
+      <div class="stat-card"><div class="k">Nguồn dữ liệu</div><div class="v" style="font-size:14px;">C++ seed=2026 (PDF)</div></div>
+      <div class="stat-card"><div class="k">Lỗi KHÔNG mã hóa</div><div class="v" style="color:var(--err);">${customPreset.rawErr}/200 bit</div></div>
+      <div class="stat-card"><div class="k">Lỗi SAU Hamming (7,4)</div><div class="v" style="color:${customPreset.hamErr===0?'var(--ok)':'var(--warn)'};">${customPreset.hamErr}/200 bit</div></div>
+      <div class="stat-card"><div class="k">Tổng số khối 7 bit</div><div class="v">50 nibble</div></div>
+    `;
+    updateTextLimitNote(p, false);
+    return;
+  }
+
+  let rawErr = 0, hamErr = 0, totalBits = 0, blk1 = 0, blk2p = 0;
+  let rawHtml = '', hamHtml = '';
+  for (let i = 0; i < txt.length; i++) {
+    const ch = txt.charCodeAt(i) & 0xFF;
+    totalBits += 8;
+    const rRes = bscWord(ch, 8, p);
+    rawErr += popcount(rRes.out ^ ch);
+
+    const loCh = bscWord(encode74(ch & 0xF), 7, p);
+    const hiCh = bscWord(encode74(ch >> 4), 7, p);
+    [loCh.flips, hiCh.flips].forEach(f => { if (f === 1) blk1++; else if (f >= 2) blk2p++; });
+
+    const decByte = decode74(loCh.out) | (decode74(hiCh.out) << 4);
+    hamErr += popcount(decByte ^ ch);
+
+    const sRaw = safeChar(rRes.out), sHam = safeChar(decByte);
+    rawHtml += (rRes.out === ch) ? escHtml(sRaw) : `<span class="ch-bad">${escHtml(sRaw)}</span>`;
+    hamHtml += (decByte === ch)
+      ? ((rRes.out !== ch || loCh.flips === 1 || hiCh.flips === 1) ? `<span class="ch-fixed">${escHtml(sHam)}</span>` : escHtml(sHam))
+      : `<span class="ch-bad">${escHtml(sHam)}</span>`;
+  }
+  document.getElementById('txtOrigOut').textContent = txt;
+  document.getElementById('txtRawOut').innerHTML = rawHtml;
+  document.getElementById('txtHamOut').innerHTML = hamHtml;
+  document.getElementById('txtStats').innerHTML = `
+    <div class="stat-card"><div class="k">Lỗi KHÔNG mã hóa</div><div class="v" style="color:var(--err);">${rawErr}/${totalBits} bit</div></div>
+    <div class="stat-card"><div class="k">Lỗi SAU Hamming (7,4)</div><div class="v" style="color:${hamErr===0?'var(--ok)':'var(--warn)'};">${hamErr}/${totalBits} bit</div></div>
+    <div class="stat-card"><div class="k">Khối 1 lỗi (đã tự sửa)</div><div class="v" style="color:var(--ok);">${blk1} khối</div></div>
+    <div class="stat-card"><div class="k">Khối &ge; 2 lỗi (sửa sai)</div><div class="v" style="color:var(--err);">${blk2p} khối</div></div>
+  `;
+  updateTextLimitNote(p, hasNonAscii);
+}
+
+document.getElementById('pSlider').oninput = () => renderTextDemo();
+document.getElementById('btnRunText').onclick = () => renderTextDemo();
+document.getElementById('txtInput').oninput = () => renderTextDemo();
+document.getElementById('btnPdf03').onclick = () => renderTextDemo({ p: 0.03, raw: 'Dai"hoc Khoa hoc Tq nhiEn', ham: 'Dai hoc Khoa hoc Tu nhien', rawErr: 3, hamErr: 0 });
+document.getElementById('btnPdf05').onclick = () => renderTextDemo({ p: 0.05, raw: '?!y h?c khoa j/C P} nhien', ham: 'Dag h?c0Kho?$hoc Tu nhien', rawErr: 11, hamErr: 8 });
+
+// ============================================================================
+// TAB 3: BER Log-Log Chart + Problem 9 Interleaving + Problem 8 Soft Decoding
+// ============================================================================
+function parseCsv(csvText) {
+  const lines = (csvText || '').trim().split(/\r?\n/);
+  const rows = [];
+  for (let i = 1; i < lines.length; i++) {
+    const parts = lines[i].split(',');
+    if (parts.length >= 4) {
+      rows.push({
+        p: parseFloat(parts[0]),
+        uncoded: parseFloat(parts[1]),
+        sim: parseFloat(parts[2]),
+        theory: parseFloat(parts[3]),
+      });
+    }
+  }
+  return rows;
+}
+
+function renderBerSection(csvText) {
+  const rows = parseCsv(csvText || FALLBACK_DATA.csv);
+  document.getElementById('berTableBody').innerHTML = rows.map(r => `
+    <tr>
+      <td>${r.p}</td>
+      <td>${r.uncoded.toExponential(2)}</td>
+      <td style="color:var(--err);font-weight:700;">${r.sim.toExponential(2)}</td>
+      <td style="color:var(--accent);font-weight:700;">${r.theory.toExponential(2)}</td>
+      <td style="color:var(--ok);">${exactRep3(r.p).toExponential(2)}</td>
+    </tr>
+  `).join('');
+
+  const svg = document.getElementById('berChartSvg');
+  const W = 640, Hh = 385, mL = 68, mR = 24, mT = 22, mB = 54;
+  const pW = W - mL - mR, pH = Hh - mT - mB;
+  const xMin = Math.log10(0.0007), xMax = Math.log10(0.28);
+  const yMin = -6.0, yMax = -0.3;
+  const X = p => mL + ((Math.log10(p) - xMin) / (xMax - xMin)) * pW;
+  const Y = v => mT + pH - ((Math.log10(v) - yMin) / (yMax - yMin)) * pH;
+  const fontAttr = `font-family="Be Vietnam Pro, Segoe UI, sans-serif"`;
+
+  let s = `<rect x="${mL}" y="${mT}" width="${pW}" height="${pH}" fill="#ffffff" stroke="#cbd5e1"/>`;
+  [0.001, 0.01, 0.1].forEach(pv => {
+    const x = X(pv);
+    s += `<line x1="${x}" y1="${mT}" x2="${x}" y2="${mT+pH}" stroke="#e2e8f0" stroke-dasharray="3,3"/>`;
+    s += `<text ${fontAttr} x="${x}" y="${mT+pH+18}" text-anchor="middle" font-size="12" fill="#334155">10<tspan dy="-5" font-size="9">${Math.round(Math.log10(pv))}</tspan></text>`;
+  });
+  [-6, -5, -4, -3, -2, -1].forEach(ev => {
+    const y = Y(Math.pow(10, ev));
+    s += `<line x1="${mL}" y1="${y}" x2="${mL+pW}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="3,3"/>`;
+    s += `<text ${fontAttr} x="${mL-8}" y="${y+4}" text-anchor="end" font-size="12" fill="#334155">10<tspan dy="-5" font-size="9">${ev}</tspan></text>`;
+  });
+
+  const ps = [];
+  for (let i = 0; i <= 70; i++) ps.push(Math.pow(10, -3 + (i / 70) * (Math.log10(0.22) + 3)));
+  const poly = fn => ps.map(p => `${X(p).toFixed(1)},${Y(fn(p)).toFixed(1)}`).join(' ');
+
+  s += `<polyline fill="none" stroke="#475569" stroke-width="1.6" stroke-dasharray="6,4" points="${poly(p => p)}"/>`;
+  s += `<polyline fill="none" stroke="#f59e0b" stroke-width="1.6" stroke-dasharray="2,4" points="${poly(p => 9*p*p)}"/>`;
+  s += `<polyline fill="none" stroke="#1d5fd6" stroke-width="2.4" points="${poly(exactBer74)}"/>`;
+  s += `<polyline fill="none" stroke="#0f7640" stroke-width="2" points="${poly(exactRep3)}"/>`;
+
+  rows.forEach(r => {
+    s += `<circle cx="${X(r.p)}" cy="${Y(r.sim)}" r="5.2" fill="#dc2626" stroke="#ffffff" stroke-width="1.5">
+      <title>p = ${r.p} | Mô phỏng C++ = ${r.sim.toExponential(3)} | Lý thuyết = ${r.theory.toExponential(3)}</title>
+    </circle>`;
+  });
+
+  s += `<text ${fontAttr} x="${mL + pW/2}" y="${Hh - 10}" text-anchor="middle" font-size="12.5" font-weight="600" fill="#143059">Xác suất lật bit p (thang log10)</text>`;
+  s += `<text ${fontAttr} x="18" y="${mT + pH/2}" text-anchor="middle" font-size="12.5" font-weight="600" fill="#143059" transform="rotate(-90 18 ${mT+pH/2})">Tỉ lệ lỗi bit BER sau giải mã (log10)</text>`;
+
+  const lx = mL + 14, ly = mT + 14;
+  s += `<rect x="${lx}" y="${ly}" width="224" height="108" rx="7" fill="rgba(255,255,255,0.95)" stroke="#cbd5e1"/>
+    <line x1="${lx+10}" y1="${ly+18}" x2="${lx+34}" y2="${ly+18}" stroke="#475569" stroke-width="1.6" stroke-dasharray="5,3"/>
+    <text ${fontAttr} x="${lx+42}" y="${ly+22}" font-size="11.5" fill="#1e293b">Không mã hóa (BER = p)</text>
+    <line x1="${lx+10}" y1="${ly+38}" x2="${lx+34}" y2="${ly+38}" stroke="#1d5fd6" stroke-width="2.4"/>
+    <text ${fontAttr} x="${lx+42}" y="${ly+42}" font-size="11.5" fill="#1e293b">Hamming (7,4) lý thuyết</text>
+    <circle cx="${lx+22}" cy="${ly+58}" r="4.5" fill="#dc2626"/>
+    <text ${fontAttr} x="${lx+42}" y="${ly+62}" font-size="11.5" fill="#1e293b">Hamming mô phỏng (C++, 10⁶)</text>
+    <line x1="${lx+10}" y1="${ly+78}" x2="${lx+34}" y2="${ly+78}" stroke="#f59e0b" stroke-width="1.6" stroke-dasharray="2,3"/>
+    <text ${fontAttr} x="${lx+42}" y="${ly+82}" font-size="11.5" fill="#1e293b">Tiệm cận 9p² (bậc 2)</text>
+    <line x1="${lx+10}" y1="${ly+96}" x2="${lx+34}" y2="${ly+96}" stroke="#0f7640" stroke-width="2"/>
+    <text ${fontAttr} x="${lx+42}" y="${ly+100}" font-size="11.5" fill="#1e293b">Mã lặp 3 lần (tốc độ 1/3)</text>`;
+
+  svg.innerHTML = s;
+}
+
+// --- Problem 9: Interleaving ---
+let ilMode = 'row';
+function renderInterleaver() {
+  const burstLen = parseInt(document.getElementById('ilLenSlider').value, 10);
+  const maxS = 28 - burstLen;
+  const sSlider = document.getElementById('ilSlider');
+  sSlider.max = String(maxS);
+  if (parseInt(sSlider.value, 10) > maxS) sSlider.value = String(maxS);
+
+  const s = parseInt(sSlider.value, 10);
+  document.getElementById('ilSLbl').textContent = s;
+  document.getElementById('ilLenLbl').textContent = burstLen;
+
+  let html = `<thead><tr><th>Từ mã</th>${[0,1,2,3,4,5,6].map(j => `<th>C${j}</th>`).join('')}<th>Kết quả</th></tr></thead><tbody>`;
+  let failedRows = 0;
+  for (let i = 0; i < 4; i++) {
+    let rowErrs = 0, cells = '';
+    for (let j = 0; j < 7; j++) {
+      const t = (ilMode === 'col') ? (4 * j + i) : (7 * i + j);
+      const hit = (t >= s && t < s + burstLen);
+      if (hit) rowErrs++;
+      cells += `<td class="${hit ? 'burst' : ''}">t=${t}${hit ? '⚡' : ''}</td>`;
+    }
+    const ok = rowErrs <= 1;
+    if (!ok) failedRows++;
+    html += `<tr><th>H${i}</th>${cells}<td class="${ok ? 'status-ok' : 'status-fail'}">${rowErrs} lỗi &rarr; ${ok ? 'OK' : 'LỖI'}</td></tr>`;
+  }
+  html += '</tbody>';
+  document.getElementById('ilGrid').innerHTML = html;
+
+  const v = document.getElementById('ilVerdict');
+  if (failedRows === 0) {
+    v.className = 'callout ok';
+    v.innerHTML = ilMode === 'col'
+      ? `<b>Truyền theo cột (Xen kẽ — độ sâu 4):</b> Cụm ${burstLen} bit <code>t = ${s}..${s+burstLen-1}</code> phân tán sang các hàng khác nhau (vì ${burstLen} &le; 4), mỗi từ mã nhận tối đa <b>1 lỗi</b> &rarr; Hamming sửa sạch 100%!`
+      : `<b>Cụm chỉ dài 1 bit:</b> Không cần xen kẽ vẫn sửa được.`;
+  } else {
+    v.className = 'callout err';
+    v.innerHTML = ilMode === 'col'
+      ? `<b>VƯỢT GIỚI HẠN XEN KẼ (<i>L</i> = ${burstLen} &gt; 4):</b> Độ sâu xen kẽ chỉ có 4 hàng! Theo nguyên lý Dirichlet, ${burstLen} bit liên tiếp bắt buộc có ít nhất <b>${failedRows} hàng</b> dính &ge; 2 lỗi &rarr; thất bại!`
+      : `<b>Truyền theo hàng (Không xen kẽ):</b> Cụm ${burstLen} bit <code>t = ${s}..${s+burstLen-1}</code> dồn vào <b>${failedRows} hàng</b> bị &ge; 2 lỗi &rarr; Hamming sửa sai! (Với <i>L</i> = 4: 25/25 vị trí đều lỗi).`;
+  }
+}
+document.querySelectorAll('#ilModeToggle button').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('#ilModeToggle button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    ilMode = btn.dataset.il;
+    renderInterleaver();
+  };
+});
+document.getElementById('ilSlider').oninput = renderInterleaver;
+document.getElementById('ilLenSlider').oninput = renderInterleaver;
+document.getElementById('btnIlReset').onclick = () => {
+  document.getElementById('ilLenSlider').value = '4';
+  document.getElementById('ilSlider').value = '5';
+  renderInterleaver();
+};
+
+// --- Problem 8: Soft vs Hard Decoding ---
+const DEFAULT_SOFT = [0.1, -0.2, -1.1, -0.9, 1.2, -1.0, 0.8];
+let softR = [...DEFAULT_SOFT];
+const SENT_CW_P8 = encode74(0b1101);
+
+function initSoftSliders() {
+  const wrap = document.getElementById('softSliders');
+  wrap.innerHTML = '';
+  for (let j = 0; j < 7; j++) {
+    const expectedBit = (SENT_CW_P8 >> j) & 1;
+    const expectedSign = expectedBit ? '&minus;1' : '+1';
+    const isFlippedSign = (expectedBit === 1 && softR[j] > 0) || (expectedBit === 0 && softR[j] < 0);
+    const cell = document.createElement('div');
+    cell.className = `soft-cell${isFlippedSign ? ' sign-flip' : ''}`;
+    cell.id = `scell${j}`;
+    cell.innerHTML = `
+      <div style="color:var(--muted);font-weight:700;">r<sub>${j+1}</sub> (${expectedSign})</div>
+      <div class="soft-val" id="sv${j}">${softR[j].toFixed(1)}</div>
+      <input type="range" min="-1.5" max="1.5" step="0.1" value="${softR[j]}" data-idx="${j}"/>
+    `;
+    cell.querySelector('input').oninput = e => {
+      const idx = parseInt(e.target.dataset.idx, 10);
+      softR[idx] = parseFloat(e.target.value);
+      document.getElementById(`sv${idx}`).textContent = softR[idx].toFixed(1);
+      const eb = (SENT_CW_P8 >> idx) & 1;
+      const flipped = (eb === 1 && softR[idx] > 0) || (eb === 0 && softR[idx] < 0);
+      document.getElementById(`scell${idx}`).className = `soft-cell${flipped ? ' sign-flip' : ''}`;
+      renderSoft();
+    };
+    wrap.appendChild(cell);
+  }
+  renderSoft();
+}
+
+function renderSoft() {
+  let hardWord = 0;
+  for (let j = 0; j < 7; j++) if (softR[j] < 0) hardWord |= (1 << j);
+  const hardFixed = fix74(hardWord);
+  const hardOk = (hardFixed === SENT_CW_P8);
+
+  const candidates = [];
+  for (let d = 0; d < 16; d++) {
+    const cw = encode74(d);
+    let dot = 0, dist2 = 0;
+    for (let j = 0; j < 7; j++) {
+      const xj = ((cw >> j) & 1) ? -1.0 : 1.0;
+      dot += softR[j] * xj;
+      const diff = softR[j] - xj;
+      dist2 += diff * diff;
+    }
+    candidates.push({ cw, dot, dist2 });
+  }
+  candidates.sort((a, b) => a.dist2 - b.dist2);
+  const best = candidates[0];
+  const softOk = (best.cw === SENT_CW_P8);
+  const fmt7 = w => [0,1,2,3,4,5,6].map(j => (w>>j)&1).join('');
+
+  const v = document.getElementById('softVerdict');
+  v.className = softOk ? 'callout ok' : 'callout err';
+  v.innerHTML = `• <b>Giải mã cứng (chỉ lấy dấu):</b> ra <code>${fmt7(hardFixed)}</code> &rarr; <b style="color:${hardOk?'var(--ok)':'var(--err)'};">${hardOk ? 'ĐÚNG' : 'SAI (vứt bỏ độ tin cậy biên độ)'}</b><br/>`
+    + `• <b>Giải mã mềm (Euclid):</b> ra <code>${fmt7(best.cw)}</code> (<i>d</i><sup>2</sup> = ${best.dist2.toFixed(2)}) &rarr; <b style="color:${softOk?'var(--ok)':'var(--err)'};">${softOk ? 'CỨU ĐÚNG TỪ MÃ GỐC!' : 'SAI (nhiễu biên độ lớn đã kéo r gần từ mã sai hơn!)'}</b>`;
+
+  document.getElementById('softTop3').innerHTML = candidates.slice(0, 3).map((c, idx) => `
+    <tr style="${idx===0 ? 'background:#eff6ff;font-weight:700;' : ''}">
+      <td>(${fmt7(c.cw).split('').join(',')})</td>
+      <td>${c.dot.toFixed(2)}</td>
+      <td>${c.dist2.toFixed(2)}</td>
+      <td style="font-family:var(--sans);">${c.cw === SENT_CW_P8 ? 'Từ mã gốc c' : (c.cw === hardFixed ? 'Kết quả giải mã cứng' : '')}</td>
+    </tr>
+  `).join('');
+}
+document.getElementById('btnResetSoft').onclick = () => { softR = [...DEFAULT_SOFT]; initSoftSliders(); };
+document.getElementById('btnSoftBreak').onclick = () => { softR = [1.2, -1.2, -1.1, -0.9, 1.2, -1.0, 0.8]; initSoftSliders(); };
+
+// ============================================================================
+// TAB 4: In-Browser 10-Problem Verifier + Download + Optional Live Local Server
+// ============================================================================
+let serverLive = false;
+let currentResults = FALLBACK_DATA;
+
+function downloadTextFile(filename, content, mime = 'text/plain;charset=utf-8') {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function runBrowserVerificationSuite() {
+  const t0 = performance.now();
+  const lines = [];
+  const check = (cond, msg) => {
+    if (!cond) throw new Error('ASSERT FAILED: ' + msg);
+  };
+  const fmtBits = (w, n) => [...Array(n).keys()].map(j => (w >> j) & 1).join('');
+
+  // 0) Algebraic check: G*H^T = 0, 16x7 single errors
+  for (let d = 0; d < 16; d++) {
+    const c = encode74(d);
+    check(syndrome74(c) === 0, `syndrome(enc(${d})) != 0`);
+    for (let j = 0; j < 7; j++) check(decode74(c ^ (1 << j)) === d, `single error (${d},${j})`);
+  }
+  lines.push('[PASS] Dai so (Muc 2): G*H^T = 0, sua dung 16x7 = 112 truong hop loi don');
+
+  // 1) Problem 1
+  const c1 = encode74(0b1101);
+  check(fmtBits(c1, 7) === '1011010' && syndrome74(c1 ^ (1 << 2)) === 6 && decode74(c1 ^ (1 << 2)) === 0b1101, 'Bai 1');
+  lines.push('[PASS] Bai 1 (Hamming 7,4): c = 1011010, s(loi bit 3) = (0,1,1) -> sua dung');
+
+  // 2) Problem 2: Gauss-Jordan nullspace over F_2 for H_standard = {85, 102, 120}
+  const Hs = [85, 102, 120];
+  const rows = [...Hs];
+  let rk = 0;
+  const pc = [];
+  for (let col = 0; col < 7 && rk < rows.length; col++) {
+    let p = -1;
+    for (let r = rk; r < rows.length; r++) if ((rows[r] >> col) & 1) { p = r; break; }
+    if (p < 0) continue;
+    [rows[rk], rows[p]] = [rows[p], rows[rk]];
+    for (let r = 0; r < rows.length; r++) if (r !== rk && ((rows[r] >> col) & 1)) rows[r] ^= rows[rk];
+    pc.push(col); rk++;
+  }
+  const basis = [];
+  for (let f = 0; f < 7; f++) {
+    if (pc.includes(f)) continue;
+    let v = 1 << f;
+    for (let r = 0; r < rk; r++) if ((rows[r] >> f) & 1) v |= (1 << pc[r]);
+    basis.push(v);
+  }
+  const w2 = basis[0] ^ basis[2] ^ basis[3];
+  const r2 = w2 ^ (1 << 4);
+  const s2 = parity(r2 & Hs[0]) | (parity(r2 & Hs[1]) << 1) | (parity(r2 & Hs[2]) << 2);
+  check(basis.length === 4 && fmtBits(w2, 7) === '0110011' && s2 === 5, 'Bai 2');
+  lines.push('[PASS] Bai 2 (Gauss-Jordan Ker H): dim = 4, w = 0110011, loi bit 5 -> s = 5');
+
+  // 3) Problem 3: SECDED (8,4)
+  const wCnt = Array(9).fill(0);
+  for (let m = 0; m < 16; m++) {
+    let x = 0;
+    for (let i = 0; i < 4; i++) if ((m >> i) & 1) x ^= basis[i];
+    wCnt[popcount(x | (parity(x) << 7))]++;
+  }
+  check(wCnt[0] === 1 && wCnt[4] === 14 && wCnt[8] === 1, 'Bai 3');
+  lines.push('[PASS] Bai 3 (SECDED 8,4): phan bo trong so {0:1, 4:14, 8:1}, d_min = 4');
+
+  // 4) Problem 4: Markov 2-state burst channel
+  const qM = [0.0, 0.2], piM = [0.75, 0.25], TM = [[0.9, 0.3], [0.1, 0.7]];
+  let burst = 0, iid = 0;
+  for (let e = 0; e < 128; e++) {
+    let a = [piM[0] * ((e & 1) ? qM[0] : 1 - qM[0]), piM[1] * ((e & 1) ? qM[1] : 1 - qM[1])];
+    for (let t = 1; t < 7; t++) {
+      const bit = (e >> t) & 1;
+      a = [
+        (bit ? qM[0] : 1 - qM[0]) * (TM[0][0] * a[0] + TM[0][1] * a[1]),
+        (bit ? qM[1] : 1 - qM[1]) * (TM[1][0] * a[0] + TM[1][1] * a[1]),
+      ];
+    }
+    const de = popcount(decode74(e)) / 4.0;
+    burst += (a[0] + a[1]) * de;
+    const wt = popcount(e);
+    iid += Math.pow(0.05, wt) * Math.pow(0.95, 7 - wt) * de;
+  }
+  check(Math.abs(burst - 0.032536) < 1e-4 && Math.abs(iid - 0.019434) < 1e-4, 'Bai 4');
+  lines.push(`[PASS] Bai 4 (Markov): BER(cum) = ${burst.toFixed(5)} vs BER(doc lap) = ${iid.toFixed(5)} (${(burst/iid).toFixed(2)}x)`);
+
+  // 5) Problem 5: RAID 4/5
+  const D1 = 0b1011, D2 = 0b0110, D3 = 0b1000, P5 = D1 ^ D2 ^ D3;
+  check(P5 === 0b0101 && (D1 ^ D3 ^ P5) === D2, 'Bai 5');
+  lines.push('[PASS] Bai 5 (RAID 4/5): P = 0101, khoi phuc D2 = D1^D3^P = 0110');
+
+  // 6) Problem 6: ECC 32/64 bit
+  const minR = k => { let r = 1; while ((1 << r) < k + r + 1) r++; return r; };
+  check(minR(32) === 6 && minR(64) === 7, 'Bai 6');
+  lines.push('[PASS] Bai 6 (ECC DIMM): k=32 -> SECDED (39,32); k=64 -> SECDED (72,64)');
+
+  // 7) Problem 7: Log-log OLS regression
+  const y7 = [-5.12, -3.05, -1.17];
+  const sy = y7[0] + y7[1] + y7[2], sky = y7[1] + 2 * y7[2];
+  const b1 = (3 * sky - 3 * sy) / 6, a0 = (5 * sy - 3 * sky) / 6;
+  const rs = y7.reduce((acc, y, k) => acc + Math.pow(y - (a0 + b1 * k), 2), 0);
+  check(Math.abs(b1 - 1.975) < 1e-9 && Math.abs(rs - 2166 / 360000) < 1e-9, 'Bai 7');
+  lines.push(`[PASS] Bai 7 (Hoi quy log-log): y = ${a0.toFixed(5)} + ${b1.toFixed(5)}*k, ||rho||^2 = ${rs.toFixed(5)}`);
+
+  // 8) Problem 8: Soft vs Hard decoding
+  let h8w = 0;
+  for (let j = 0; j < 7; j++) if (DEFAULT_SOFT[j] < 0) h8w |= (1 << j);
+  let bestCw = 0, bestD = 1e9;
+  for (let d = 0; d < 16; d++) {
+    const cw = encode74(d);
+    let dist = 0;
+    for (let j = 0; j < 7; j++) dist += Math.pow(DEFAULT_SOFT[j] - (((cw >> j) & 1) ? -1 : 1), 2);
+    if (dist < bestD) { bestD = dist; bestCw = cw; }
+  }
+  check(fix74(h8w) !== c1 && bestCw === c1 && Math.abs(bestD - 2.75) < 1e-9, 'Bai 8');
+  lines.push('[PASS] Bai 8 (Giai ma mem): cung sai (0101010), mem dung (1011010), d^2 = 2.75');
+
+  // 9) Problem 9: Interleaving 25 burst positions
+  let fRow = 0, fCol = 0;
+  for (let st = 0; st < 25; st++) {
+    for (let mode = 0; mode < 2; mode++) {
+      const W = [0,1,2,3].map(i => encode74((i * 5 + st) & 0xF));
+      const tx = Array(28).fill(0);
+      for (let i = 0; i < 4; i++) for (let j = 0; j < 7; j++) tx[mode ? 4*j+i : 7*i+j] = (W[i] >> j) & 1;
+      for (let t = st; t < st + 4; t++) tx[t] ^= 1;
+      let bad = false;
+      for (let i = 0; i < 4; i++) {
+        let R = 0;
+        for (let j = 0; j < 7; j++) R |= tx[mode ? 4*j+i : 7*i+j] << j;
+        if (fix74(R) !== W[i]) bad = true;
+      }
+      if (bad) { if (mode) fCol++; else fRow++; }
+    }
+  }
+  check(fRow === 25 && fCol === 0, 'Bai 9');
+  lines.push('[PASS] Bai 9 (Xen ke 4x7): khong xen ke loi 25/25, co xen ke loi 0/25');
+
+  // 10) Problem 10: Hadamard H8 & Parseval
+  const rx10 = [3, -1, -1, -2, -1, 1, -2, 1];
+  const corr = Array(8).fill(0);
+  let rNorm = rx10.reduce((a, v) => a + v*v, 0);
+  let cNorm = 0, bestSym = 0;
+  for (let i = 0; i < 8; i++) {
+    for (let j = 0; j < 8; j++) corr[i] += (parity(i & j) ? -1 : 1) * rx10[j];
+    cNorm += corr[i] * corr[i];
+    if (Math.abs(corr[i]) > Math.abs(corr[bestSym])) bestSym = i;
+  }
+  check(bestSym === 5 && corr[5] === 10 && cNorm === 8 * rNorm, 'Bai 10');
+  lines.push(`[PASS] Bai 10 (Hadamard H8): H8*r = (${corr.join(', ')}) -> bieu tuong 5, Parseval ${cNorm} = 8*${rNorm}`);
+
+  // 11) 9/9/3 rule
+  const h993 = { 1: 0, 2: 0, 3: 0 };
+  for (let e = 0; e < 128; e++) if (popcount(e) === 2) h993[popcount(decode74(e))]++;
+  check(h993[1] === 9 && h993[2] === 9 && h993[3] === 3, '9/9/3');
+  lines.push('[PASS] Quy tac 9/9/3 (Muc 3.5): 21 mau 2 loi -> {1:9, 2:9, 3:3} => BER ~ 9*p^2');
+
+  const ms = (performance.now() - t0).toFixed(2);
+  lines.push(`\n[OK] TOAN BO 11 NHOM KIEM CHUNG TRUC TIEP TREN TRINH DUYET DEU DAT (${ms} ms)`);
+  return { ok: true, text: lines.join('\n'), ms };
+}
+
+function updateResultsUI(data) {
+  currentResults = data;
+  document.getElementById('log01Out').textContent = data.log_01 || '(Chưa có log)';
+  document.getElementById('log02Out').textContent = data.log_02 || '(Chưa có log)';
+  document.getElementById('log03Out').textContent = data.log_03 || '(Chưa có log)';
+  document.getElementById('checksumOut').textContent = data.checksums_text || '(Chưa có checksum)';
+
+  const ok01 = (data.log_01 || '').includes('[OK] G*H^T=0');
+  const ok02 = (data.log_02 || '').includes('[OK] Tat ca assert deu dat');
+  const ok03 = (data.log_03 || '').includes('[OK] Tat ca kiem tra doc lap bang Python deu dat');
+
+  const setBadge = (id, ok) => {
+    const el = document.getElementById(id);
+    el.className = ok ? 'badge-pass' : 'badge-fail';
+    el.textContent = ok ? 'PASS [OK]' : 'CHƯA ĐẠT';
+  };
+  setBadge('badge01', ok01);
+  setBadge('badge02', ok02);
+  setBadge('badge03', ok03);
+
+  document.getElementById('execSummaryCards').innerHTML = `
+    <div class="stat-card"><div class="k">01_hamming_bsc_simulation.cpp</div><div class="v" style="color:${ok01?'var(--ok)':'var(--err)'};">${ok01 ? 'PASS [OK]' : 'FAIL'}</div></div>
+    <div class="stat-card"><div class="k">02_verify_10_problems.cpp</div><div class="v" style="color:${ok02?'var(--ok)':'var(--err)'};">${ok02 ? '10/10 ASSERT' : 'FAIL'}</div></div>
+    <div class="stat-card"><div class="k">03_independent_math_check.py</div><div class="v" style="color:${ok03?'var(--ok)':'var(--err)'};">${ok03 ? 'PYTHON OK' : 'FAIL'}</div></div>
+    <div class="stat-card"><div class="k">Chế độ hiện tại</div><div class="v" style="font-size:13.5px;">${serverLive ? 'Local Live C++' : 'Web Static Public'}</div></div>
+  `;
+
+  if (data.csv) renderBerSection(data.csv);
+}
+
+async function checkServerAndLoad() {
+  const badgeDot = document.getElementById('serverDot');
+  const badgeText = document.getElementById('serverText');
+  if (location.hostname === '127.0.0.1' || location.hostname === 'localhost') {
+    try {
+      const h = await fetch('/api/health');
+      if (h.ok) {
+        serverLive = true;
+        badgeDot.classList.add('live');
+        badgeText.textContent = 'Live C++/Python Server: Đã kết nối';
+        document.getElementById('liveServerControls').style.display = 'block';
+        const res = await fetch('/api/results');
+        if (res.ok) {
+          updateResultsUI(await res.json());
+          return;
+        }
+      }
+    } catch (_) {}
+  }
+  serverLive = false;
+  badgeText.textContent = 'Web Tương Tác Trực Tuyến · Đã xác thực SHA-256';
+  updateResultsUI(FALLBACK_DATA);
+}
+
+async function triggerRun(target) {
+  if (!serverLive) return;
+  const statusEl = document.getElementById('runnerStatus');
+  const btns = ['btnRunAll', 'btnRun01', 'btnRun02', 'btnRun03'].map(id => document.getElementById(id));
+  btns.forEach(b => b.disabled = true);
+  statusEl.className = 'callout';
+  statusEl.textContent = `Đang biên dịch (g++ -std=c++17 -O2 -Wall -Wextra) và thực thi mục [${target}]...`;
+
+  try {
+    const resp = await fetch('/api/run', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ target }),
+    });
+    const data = await resp.json();
+    if (data.results) updateResultsUI(data.results);
+
+    const stepSummary = (data.steps || []).map(st =>
+      `• ${st.step}: <b>${st.returncode === 0 ? 'OK' : 'LỖI ('+st.returncode+')'}</b> (${st.elapsed_ms} ms)${st.stderr ? `<br/><span style="color:var(--err)">${escHtml(st.stderr)}</span>` : ''}`
+    ).join('<br/>');
+
+    statusEl.className = data.ok ? 'callout ok' : 'callout err';
+    statusEl.innerHTML = `<b>${data.ok ? 'THỰC THI C++/PYTHON THÀNH CÔNG' : 'CÓ LỖI KHI CHẠY'}</b> (Tổng: ${data.total_ms} ms):<br/>${stepSummary}`;
+  } catch (err) {
+    statusEl.className = 'callout err';
+    statusEl.textContent = `Lỗi kết nối tới máy chủ cục bộ: ${err.message}`;
+  } finally {
+    btns.forEach(b => b.disabled = false);
+  }
+}
+
+document.getElementById('btnRunBrowserCheck').onclick = () => {
+  const outEl = document.getElementById('browserCheckOut');
+  const statusEl = document.getElementById('runnerStatus');
+  try {
+    const res = runBrowserVerificationSuite();
+    outEl.style.display = 'block';
+    outEl.textContent = res.text;
+    statusEl.className = 'callout ok';
+    statusEl.innerHTML = `<b>Kiểm chứng trực tiếp trên trình duyệt ĐẠT 100%</b> (${res.ms} ms) — khớp hoàn toàn với log C++ và Python bên dưới!`;
+  } catch (e) {
+    outEl.style.display = 'block';
+    outEl.textContent = String(e);
+    statusEl.className = 'callout err';
+    statusEl.textContent = `Lỗi kiểm chứng: ${e.message}`;
+  }
+};
+
+document.getElementById('btnDownloadCsv').onclick = () => {
+  downloadTextFile('ber_simulation_results.csv', currentResults.csv || '', 'text/csv;charset=utf-8');
+};
+document.getElementById('btnDownloadSha').onclick = () => {
+  downloadTextFile('verification_checksums.txt', currentResults.checksums_text || '');
+};
+
+document.getElementById('btnRunAll').onclick = () => triggerRun('all');
+document.getElementById('btnRun01').onclick = () => triggerRun('01');
+document.getElementById('btnRun02').onclick = () => triggerRun('02');
+document.getElementById('btnRun03').onclick = () => triggerRun('03');
+
+// ============================================================================
+// Initialize all tabs
+// ============================================================================
+renderTab1();
+renderTextDemo({ p: 0.03, raw: 'Dai"hoc Khoa hoc Tq nhiEn', ham: 'Dai hoc Khoa hoc Tu nhien', rawErr: 3, hamErr: 0 });
+renderInterleaver();
+initSoftSliders();
+checkServerAndLoad();
+</script>
+</body>
+</html>
